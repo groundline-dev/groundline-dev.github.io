@@ -1,21 +1,365 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Groundline</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groundline</title>
+<meta name="description" content="Groundline finds what AI summaries leave out. Read the case study.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/landing.css">
 </head>
-<body>
-  <header>
-    <h1>Landing Page</h1>
-  </header>
 
-  <main>
-    <p>Click here to see our <a href="https://groundline.dev/case-study">case study</a>.</p>
-  </main>
+<!-- Site settings. See README.md for every option. -->
+<body data-line="drop" data-dot="gradient" data-handoff="burrow" data-align="center">
 
-  <footer>
-    <p>&copy; 2026 Groundline</p>
-  </footer>
+<!-- Official Groundline lockup. Every [data-lockup] element gets a copy.
+     Its colours follow the theme; the .lkb group and .ulr line are used by the animations. -->
+<template id="gl-lockup"><svg class="lks" viewBox="0 0 444.3 92" overflow="visible" aria-hidden="true"><defs><linearGradient id="ul__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#3CC8FF"/></linearGradient></defs><g class="lkb"><svg x="4" y="0" width="104" height="88" viewBox="68 40 90 76" overflow="visible"><defs><linearGradient id="gg__" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"></stop><stop offset="1" stop-color="#3CC8FF"></stop></linearGradient><filter id="gb__" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter></defs><circle cx="104" cy="78" r="34" fill="#7C5CFF" fill-opacity="0.45" filter="url(#gb__)"></circle><circle cx="138" cy="60" r="22" fill="#3CC8FF" fill-opacity="0.45" filter="url(#gb__)"></circle><path d="M153 64 C150 58 142 54 132 52 C124 46 110 44 100 48 C94 49 90 50 88 52 C81 49 78 59 84 64 C84 70 84 78 84 86 C80 98 76 106 72 116 L136 116 C132 106 132 96 134 88 C138 84 144 82 147 78 C151 76 154 72 153 64 Z" fill="url(#gg__)"></path><path d="M92 56 C104 46 122 46 132 52" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"></path><path d="M108 116 C100 96 102 76 112 62 L136 116 Z" fill="#FFFFFF" fill-opacity="0.14"></path><circle cx="129" cy="59" r="3.6" fill="var(--eye)"></circle><rect x="141.5" y="79.5" width="4.5" height="6.5" rx="1" fill="#FFFFFF"></rect></svg><path fill="var(--ink)" d="M125.036 47.599999999999994V46.544Q125.036 41.396 127.082 37.733Q129.128 34.06999999999999 132.527 32.12299999999999Q135.926 30.175999999999995 139.952 30.175999999999995Q144.44 30.175999999999995 146.75 31.759999999999994Q149.06 33.343999999999994 150.11599999999999 35.06H151.304V31.099999999999994H159.488V69.644Q159.488 73.01 157.50799999999998 75.023Q155.528 77.036 152.228 77.036H130.316V69.776H149.324Q151.172 69.776 151.172 67.79599999999999V59.282H149.984Q149.324 60.338 148.13600000000002 61.427Q146.948 62.516 144.96800000000002 63.242Q142.988 63.967999999999996 139.952 63.967999999999996Q135.926 63.967999999999996 132.527 62.021Q129.128 60.074 127.082 56.411Q125.036 52.748 125.036 47.599999999999994ZM142.328 56.708Q146.156 56.708 148.73000000000002 54.266Q151.304 51.824 151.304 47.402V46.742Q151.304 42.254 148.763 39.845Q146.222 37.43599999999999 142.328 37.43599999999999Q138.5 37.43599999999999 135.926 39.845Q133.352 42.254 133.352 46.742V47.402Q133.352 51.824 135.926 54.266Q138.5 56.708 142.328 56.708Z M166.08800000000002 63.836V31.099999999999994H174.27200000000002V34.79599999999999H175.46Q176.186 32.815999999999995 177.86900000000003 31.891999999999996Q179.55200000000002 30.967999999999996 181.79600000000002 30.967999999999996H185.75600000000003V38.36H181.66400000000002Q178.496 38.36 176.45000000000002 40.043Q174.40400000000002 41.726 174.40400000000002 45.224V63.836Z M203.972 64.76Q199.08800000000002 64.76 195.19400000000002 62.78Q191.3 60.8 189.056 57.038Q186.812 53.275999999999996 186.812 47.995999999999995V46.94Q186.812 41.66 189.056 37.897999999999996Q191.3 34.135999999999996 195.19400000000002 32.15599999999999Q199.08800000000002 30.175999999999995 203.972 30.175999999999995Q208.85600000000002 30.175999999999995 212.75 32.15599999999999Q216.644 34.135999999999996 218.888 37.897999999999996Q221.132 41.66 221.132 46.94V47.995999999999995Q221.132 53.275999999999996 218.888 57.038Q216.644 60.8 212.75 62.78Q208.85600000000002 64.76 203.972 64.76ZM203.972 57.367999999999995Q207.8 57.367999999999995 210.308 54.893Q212.816 52.418 212.816 47.798V47.138Q212.816 42.518 210.341 40.043Q207.866 37.568 203.972 37.568Q200.144 37.568 197.63600000000002 40.043Q195.12800000000001 42.518 195.12800000000001 47.138V47.798Q195.12800000000001 52.418 197.63600000000002 54.893Q200.144 57.367999999999995 203.972 57.367999999999995Z M238.622 64.364Q234.794 64.364 231.923 62.615Q229.05200000000002 60.866 227.46800000000002 57.763999999999996Q225.88400000000001 54.662 225.88400000000001 50.635999999999996V31.099999999999994H234.20000000000002V49.976Q234.20000000000002 53.672 236.01500000000001 55.519999999999996Q237.83 57.367999999999995 241.19600000000003 57.367999999999995Q245.02400000000003 57.367999999999995 247.13600000000002 54.827Q249.24800000000002 52.286 249.24800000000002 47.732V31.099999999999994H257.564V63.836H249.38000000000002V59.546H248.192Q247.40000000000003 61.196 245.22200000000004 62.78Q243.044 64.364 238.622 64.364Z M264.16400000000004 63.836V31.099999999999994H272.348V35.39H273.53600000000006Q274.32800000000003 33.67399999999999 276.50600000000003 32.12299999999999Q278.684 30.571999999999996 283.10600000000005 30.571999999999996Q286.934 30.571999999999996 289.80500000000006 32.321Q292.67600000000004 34.06999999999999 294.26000000000005 37.138999999999996Q295.84400000000005 40.208 295.84400000000005 44.3V63.836H287.528V44.959999999999994Q287.528 41.263999999999996 285.713 39.416Q283.898 37.568 280.53200000000004 37.568Q276.70400000000006 37.568 274.59200000000004 40.108999999999995Q272.48 42.65 272.48 47.20399999999999V63.836Z M315.38000000000005 64.76Q311.48600000000005 64.76 308.08700000000005 62.813Q304.68800000000005 60.866 302.64200000000005 57.104Q300.59600000000006 53.342 300.59600000000006 47.995999999999995V46.94Q300.59600000000006 41.593999999999994 302.64200000000005 37.831999999999994Q304.68800000000005 34.06999999999999 308.0540000000001 32.12299999999999Q311.4200000000001 30.175999999999995 315.38000000000005 30.175999999999995Q318.3500000000001 30.175999999999995 320.36300000000006 30.868999999999996Q322.3760000000001 31.561999999999998 323.6300000000001 32.617999999999995Q324.88400000000007 33.67399999999999 325.54400000000004 34.861999999999995H326.7320000000001V17.635999999999996H335.04800000000006V63.836H326.86400000000003V59.876H325.67600000000004Q324.5540000000001 61.724 322.21100000000007 63.242000000000004Q319.86800000000005 64.76 315.38000000000005 64.76ZM317.88800000000003 57.5Q321.71600000000007 57.5 324.2900000000001 55.025Q326.86400000000003 52.55 326.86400000000003 47.798V47.138Q326.86400000000003 42.385999999999996 324.32300000000004 39.910999999999994Q321.78200000000004 37.43599999999999 317.88800000000003 37.43599999999999Q314.06000000000006 37.43599999999999 311.48600000000005 39.910999999999994Q308.91200000000003 42.385999999999996 308.91200000000003 47.138V47.798Q308.91200000000003 52.55 311.48600000000005 55.025Q314.06000000000006 57.5 317.88800000000003 57.5Z M341.6480000000001 63.836V17.635999999999996H349.96400000000006V63.836Z M356.5640000000001 63.836V31.099999999999994H364.88000000000005V63.836ZM360.72200000000004 27.272Q358.47800000000007 27.272 356.927 25.819999999999997Q355.37600000000003 24.367999999999995 355.37600000000003 21.991999999999997Q355.37600000000003 19.616 356.927 18.163999999999998Q358.47800000000007 16.711999999999996 360.72200000000004 16.711999999999996Q363.03200000000004 16.711999999999996 364.55000000000007 18.163999999999998Q366.06800000000004 19.616 366.06800000000004 21.991999999999997Q366.06800000000004 24.367999999999995 364.55000000000007 25.819999999999997Q363.03200000000004 27.272 360.72200000000004 27.272Z M371.4800000000001 63.836V31.099999999999994H379.66400000000004V35.39H380.8520000000001Q381.64400000000006 33.67399999999999 383.82200000000006 32.12299999999999Q386.00000000000006 30.571999999999996 390.4220000000001 30.571999999999996Q394.25000000000006 30.571999999999996 397.1210000000001 32.321Q399.9920000000001 34.06999999999999 401.5760000000001 37.138999999999996Q403.1600000000001 40.208 403.1600000000001 44.3V63.836H394.84400000000005V44.959999999999994Q394.84400000000005 41.263999999999996 393.02900000000005 39.416Q391.21400000000006 37.568 387.84800000000007 37.568Q384.0200000000001 37.568 381.9080000000001 40.108999999999995Q379.79600000000005 42.65 379.79600000000005 47.20399999999999V63.836Z M424.4120000000001 64.76Q419.5280000000001 64.76 415.7990000000001 62.681Q412.0700000000001 60.602 409.9910000000001 56.807Q407.9120000000001 53.012 407.9120000000001 47.864V47.072Q407.9120000000001 41.92399999999999 409.9580000000001 38.12899999999999Q412.0040000000001 34.333999999999996 415.70000000000005 32.254999999999995Q419.3960000000001 30.175999999999995 424.2800000000001 30.175999999999995Q429.09800000000007 30.175999999999995 432.6620000000001 32.321Q436.2260000000001 34.465999999999994 438.20600000000013 38.260999999999996Q440.1860000000001 42.056 440.1860000000001 47.072V49.91H416.36000000000007Q416.4920000000001 53.275999999999996 418.86800000000005 55.388Q421.2440000000001 57.5 424.6760000000001 57.5Q428.1740000000001 57.5 429.82400000000007 55.982Q431.4740000000001 54.464 432.3320000000001 52.616L439.1300000000001 56.18Q438.2060000000001 57.896 436.4570000000001 59.909Q434.7080000000001 61.922 431.8040000000001 63.341Q428.9000000000001 64.76 424.4120000000001 64.76ZM416.4260000000001 43.705999999999996H431.7380000000001Q431.4740000000001 40.867999999999995 429.4610000000001 39.151999999999994Q427.4480000000001 37.43599999999999 424.2140000000001 37.43599999999999Q420.84800000000007 37.43599999999999 418.86800000000005 39.151999999999994Q416.8880000000001 40.867999999999995 416.4260000000001 43.705999999999996Z"/></g><rect class="ulr" x="0" y="86" width="444.3" height="6" rx="3" fill="url(#ul__)"/></svg></template>
+
+<!-- =================================================================
+     HEADER. Each tab's data-nav matches a section's data-section.
+     ================================================================= -->
+<header class="hdr">
+ <div class="hdr-in">
+  <a class="lk brand" id="brand" href="#top" data-totop aria-label="Groundline, back to top" data-lockup></a>
+  <button class="obtn" id="obtn" aria-controls="sb" aria-expanded="false">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="18" r="1.4"/><path d="M10 6h10M10 12h10M10 18h7"/></svg>
+   <span>Outline</span>
+  </button>
+  <nav class="nav" aria-label="Site">
+   <a href="#welcome" data-nav="welcome">Welcome</a>
+   <a href="#case-study" data-nav="case-study">Case study</a>
+   <a href="#team" data-nav="team">Team</a>
+   <a href="#thanks" data-nav="thanks">Acknowledgements</a>
+   <a class="gh" href="https://github.com/groundline-dev/groundline-dev.github.io" aria-label="Groundline on GitHub">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3.5-11.2 7"/></svg>
+    <span>GitHub</span>
+   </a>
+   <span id="navind" aria-hidden="true"></span>
+  </nav>
+ </div>
+</header>
+<div id="prog" aria-hidden="true"></div>
+<svg id="loop" aria-hidden="true"><defs><linearGradient id="loopg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="400" y2="0"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#3CC8FF"/></linearGradient></defs><path id="loopp" fill="none" stroke="url(#loopg)" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+<!-- =================================================================
+     SIDEBAR OUTLINE. Built automatically from the case study's h2/h3.
+     ================================================================= -->
+<aside class="sb" id="sb" aria-label="Case study outline">
+ <div class="sb-in" id="sbin">
+  <button class="sb-x" id="sbx" aria-label="Close outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <a class="lk" id="sblogo" href="#top" data-totop style="--h:40px" aria-label="Groundline, back to top" data-lockup></a>
+  <div id="track"></div><div id="fill"></div>
+  <ol class="toc" id="toc"></ol>
+  <nav class="sb-nav" aria-label="Site"></nav>
+ </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main id="top">
+
+<!-- =================================================================
+     LANDING PAGE: REPLACEABLE
+     Replace everything between BEGIN and END with the landing page.
+     Keep the <section> tag itself: id="welcome" data-section="welcome".
+     Its styles go in css/landing.css, scoped under #welcome.
+     ================================================================= -->
+<!-- BEGIN LANDING PAGE -->
+<section id="welcome" data-section="welcome">
+ <div>
+  <h1>Finding what AI summaries leave out</h1>
+  <p class="pitch">Groundline is an omission detector and summary evaluator. It compares a summary with its source and shows what was kept, what was only partly kept, and what went missing.</p>
+  <div class="btns">
+   <a class="btn pri" href="#case-study">Read the case study
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+   <a class="btn" href="#team">Meet the team</a>
+  </div>
+ </div>
+ <figure style="margin:0">
+  <div class="ill" aria-label="Illustration: a source document compared with its summary">
+   <div class="doc">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Source</h3>
+    <div class="row cov"><div class="bar" style="flex:.9"></div><span class="badge" data-ic="covered">Covered</span></div>
+    <div class="row cov"><div class="bar" style="flex:.7"></div><span class="badge" data-ic="covered">Covered</span></div>
+    <div class="row par"><div class="bar" style="flex:.8"></div><span class="badge" data-ic="partial">Partial</span></div>
+    <div class="row mis"><div class="bar" style="flex:.85"></div><span class="badge" data-ic="missing">Missing</span></div>
+    <div class="row cov"><div class="bar" style="flex:.6"></div><span class="badge" data-ic="covered">Covered</span></div>
+   </div>
+   <div class="links" aria-hidden="true">
+    <svg viewBox="0 0 40 240" preserveAspectRatio="none" fill="none" stroke="var(--line-s)" stroke-width="1.5" stroke-dasharray="3 4"><path d="M0 54 C20 54 20 54 40 54M0 94 C20 94 20 94 40 94M0 134 C20 134 20 174 40 174M0 214 C20 214 20 134 40 134"/></svg>
+   </div>
+   <div class="doc">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg>Summary</h3>
+    <div class="row"><div class="bar" style="flex:.95"></div></div>
+    <div class="row"><div class="bar" style="flex:.75"></div></div>
+    <div class="row"><div class="bar" style="flex:.6"></div></div>
+    <div class="row"><div class="bar" style="flex:.8"></div></div>
+   </div>
+   <div class="meter">
+    <b>70%</b>
+    <div class="track"><i style="width:60%;background:var(--cov)"></i><i style="width:20%;background:var(--par)"></i><i style="width:20%;background:var(--mis)"></i></div>
+    <span>coverage</span>
+   </div>
+  </div>
+  <figcaption class="note">Sample result for illustration only.</figcaption>
+ </figure>
+</section>
+<!-- END LANDING PAGE -->
+
+<!-- =================================================================
+     CASE STUDY. Write in plain HTML inside #cs-content.
+     <h2> = section, <h3> = subsection. The sidebar outline, its dots and
+     the dropping line all update themselves from these headings.
+     ================================================================= -->
+<section class="cs" id="case-study" data-section="case-study">
+ <div class="cs-body">
+  <p class="kicker">Case study</p>
+  <h1 class="cs-title">Groundline</h1>
+  <p class="ph">Every heading, paragraph, diagram and table below is placeholder content.</p>
+  <article id="cs-content">
+    <h2 id="introduction">1. Introduction</h2>
+    <p>This section on introduction opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+
+    <h3 id="the-problem-with-ai-summaries">1.1 The problem with AI summaries</h3>
+    <p>This section on the problem with ai summaries opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking the problem with ai summaries to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="what-counts-as-an-omission">1.2 What counts as an omission</h3>
+    <p>This section on what counts as an omission opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <figure class="fig">
+     <div class="box">
+      <!-- Replace this placeholder with an <img src="assets/..."> or an inline SVG -->
+      <svg viewBox="0 0 460 200" fill="none" stroke-width="1.5" aria-hidden="true">
+       <rect x="10" y="70" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="175" y="20" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/>
+       <rect x="175" y="120" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="340" y="70" width="110" height="60" rx="10" stroke="var(--accent)" fill="var(--bg)"/>
+       <path d="M120 100h25v-50h30M120 100h25v50h30M285 50h25v50h30M285 150h25v-50h30" stroke="var(--line-s)"/>
+      </svg>
+     </div>
+     <figcaption>Figure 1: placeholder for “What counts as an omission”</figcaption>
+    </figure>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking what counts as an omission to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="how-summaries-are-evaluated-today">1.3 How summaries are evaluated today</h3>
+    <p>This section on how summaries are evaluated today opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking how summaries are evaluated today to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="where-current-approaches-fall-short">1.4 Where current approaches fall short</h3>
+    <p>This section on where current approaches fall short opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking where current approaches fall short to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h2 id="enter-groundline">2. Enter Groundline</h2>
+    <p>This section on enter groundline opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+
+    <h3 id="what-groundline-is">2.1 What Groundline is</h3>
+    <p>This section on what groundline is opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking what groundline is to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="what-it-can-do">2.2 What it can do</h3>
+    <p>This section on what it can do opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <div class="cards">
+     <div class="fc cov"><span class="badge" data-ic="covered">Covered</span><b>Example finding</b><span class="t">A point the summary kept</span></div>
+     <div class="fc par"><span class="badge" data-ic="partial">Partial</span><b>Example finding</b><span class="t">A point it kept only in part</span></div>
+     <div class="fc mis"><span class="badge" data-ic="missing">Missing</span><b>Example finding</b><span class="t">A point it left out</span></div>
+    </div>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking what it can do to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="where-it-fits-in-a-workflow">2.3 Where it fits in a workflow</h3>
+    <p>This section on where it fits in a workflow opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <figure class="fig">
+     <div class="box">
+      <!-- Replace this placeholder with an <img src="assets/..."> or an inline SVG -->
+      <svg viewBox="0 0 460 200" fill="none" stroke-width="1.5" aria-hidden="true">
+       <rect x="10" y="70" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="175" y="20" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/>
+       <rect x="175" y="120" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="340" y="70" width="110" height="60" rx="10" stroke="var(--accent)" fill="var(--bg)"/>
+       <path d="M120 100h25v-50h30M120 100h25v50h30M285 50h25v50h30M285 150h25v-50h30" stroke="var(--line-s)"/>
+      </svg>
+     </div>
+     <figcaption>Figure 2: placeholder for “Where it fits in a workflow”</figcaption>
+    </figure>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking where it fits in a workflow to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h2 id="architecture">3. Architecture</h2>
+    <p>This section on architecture opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+
+    <h3 id="system-overview">3.1 System overview</h3>
+    <p>This section on system overview opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <figure class="fig">
+     <div class="box">
+      <!-- Replace this placeholder with an <img src="assets/..."> or an inline SVG -->
+      <svg viewBox="0 0 460 200" fill="none" stroke-width="1.5" aria-hidden="true">
+       <rect x="10" y="70" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="175" y="20" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/>
+       <rect x="175" y="120" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="340" y="70" width="110" height="60" rx="10" stroke="var(--accent)" fill="var(--bg)"/>
+       <path d="M120 100h25v-50h30M120 100h25v50h30M285 50h25v50h30M285 150h25v-50h30" stroke="var(--line-s)"/>
+      </svg>
+     </div>
+     <figcaption>Figure 3: placeholder for “System overview”</figcaption>
+    </figure>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking system overview to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="splitting-the-source-into-points">3.2 Splitting the source into points</h3>
+    <p>This section on splitting the source into points opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking splitting the source into points to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="scoring-coverage">3.3 Scoring coverage</h3>
+    <p>This section on scoring coverage opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <figure class="fig">
+     <div class="box">
+      <!-- Replace this placeholder with an <img src="assets/..."> or an inline SVG -->
+      <svg viewBox="0 0 460 200" fill="none" stroke-width="1.5" aria-hidden="true">
+       <rect x="10" y="70" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="175" y="20" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/>
+       <rect x="175" y="120" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="340" y="70" width="110" height="60" rx="10" stroke="var(--accent)" fill="var(--bg)"/>
+       <path d="M120 100h25v-50h30M120 100h25v50h30M285 50h25v50h30M285 150h25v-50h30" stroke="var(--line-s)"/>
+      </svg>
+     </div>
+     <figcaption>Figure 4: placeholder for “Scoring coverage”</figcaption>
+    </figure>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking scoring coverage to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="reporting-results">3.4 Reporting results</h3>
+    <p>This section on reporting results opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking reporting results to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h2 id="engineering-decisions-and-tradeoffs">4. Engineering decisions and tradeoffs</h2>
+    <p>This section on engineering decisions and tradeoffs opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+
+    <h3 id="choosing-a-model">4.1 Choosing a model</h3>
+    <p>This section on choosing a model opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <div class="tbl">
+     <table>
+      <thead><tr><th>Option</th><th>Speed</th><th>Accuracy</th><th>Cost</th></tr></thead>
+      <tbody>
+       <tr><td>Option A</td><td>—</td><td>—</td><td>—</td></tr>
+       <tr class="hl"><td>Option B</td><td>—</td><td>—</td><td>—</td></tr>
+       <tr><td>Option C</td><td>—</td><td>—</td><td>—</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking choosing a model to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="speed-versus-accuracy">4.2 Speed versus accuracy</h3>
+    <p>This section on speed versus accuracy opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking speed versus accuracy to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h3 id="packaging-as-a-library">4.3 Packaging as a library</h3>
+    <p>This section on packaging as a library opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking packaging as a library to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h2 id="future-work">5. Future work</h2>
+    <p>This section on future work opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
+    <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
+    <p>Close by linking future work to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
+
+    <h2 id="references">6. References</h2>
+    <ol class="refs">
+     <li><b>Reference title 1</b>, author or source, year</li>
+     <li><b>Reference title 2</b>, author or source, year</li>
+     <li><b>Reference title 3</b>, author or source, year</li>
+     <li><b>Reference title 4</b>, author or source, year</li>
+     <li><b>Reference title 5</b>, author or source, year</li>
+    </ol>
+  </article>
+ </div>
+</section>
+
+<!-- =================================================================
+     TEAM
+     ================================================================= -->
+<section class="band" id="team" data-section="team">
+ <div class="band-in">
+  <h2>Meet our team</h2>
+  <div class="team">
+    <div class="tm">
+     <div class="photo">A</div>  <!-- or: <div class="photo"><img src="assets/team/avi.jpg" alt=""></div> -->
+     <h3>Avi</h3>
+     <p>Software engineer</p>
+     <div class="tl"><a href="#">Email</a><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">Website</a></div>
+    </div>
+    <div class="tm">
+     <div class="photo">N</div>  <!-- or: <div class="photo"><img src="assets/team/nathalia.jpg" alt=""></div> -->
+     <h3>Nathalia</h3>
+     <p>Software engineer</p>
+     <div class="tl"><a href="#">Email</a><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">Website</a></div>
+    </div>
+    <div class="tm">
+     <div class="photo">S</div>  <!-- or: <div class="photo"><img src="assets/team/shannon.jpg" alt=""></div> -->
+     <h3>Shannon</h3>
+     <p>Software engineer</p>
+     <div class="tl"><a href="#">Email</a><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">Website</a></div>
+    </div>
+    <div class="tm">
+     <div class="photo">YY</div>  <!-- or: <div class="photo"><img src="assets/team/yy.jpg" alt=""></div> -->
+     <h3>YY</h3>
+     <p>Software engineer</p>
+     <div class="tl"><a href="#">Email</a><a href="#">LinkedIn</a><a href="#">GitHub</a><a href="#">Website</a></div>
+    </div>
+  </div>
+  <p class="note">Roles and links are placeholders.</p>
+ </div>
+</section>
+
+<!-- =================================================================
+     ACKNOWLEDGEMENTS
+     ================================================================= -->
+<section class="band" id="thanks" data-section="thanks">
+ <div class="band-in">
+  <h2>Acknowledgements</h2>
+  <ul class="acks">
+    <li><b>Name 1</b><span>Role or organization, and what they helped with</span></li>
+    <li><b>Name 2</b><span>Role or organization, and what they helped with</span></li>
+    <li><b>Name 3</b><span>Role or organization, and what they helped with</span></li>
+    <li><b>Name 4</b><span>Role or organization, and what they helped with</span></li>
+    <li><b>Name 5</b><span>Role or organization, and what they helped with</span></li>
+    <li><b>Name 6</b><span>Role or organization, and what they helped with</span></li>
+  </ul>
+  <p class="note">Names and notes are placeholders.</p>
+ </div>
+</section>
+
+<!-- =================================================================
+     NEW SECTION TEMPLATE: copy, change the id/data-section, and add a
+     matching tab to the header: <a href="#your-id" data-nav="your-id">Tab</a>
+
+<section class="band" id="your-id" data-section="your-id">
+ <div class="band-in">
+  <h2>Section title</h2>
+  <p>Content.</p>
+ </div>
+</section>
+     ================================================================= -->
+
+</main>
+
+<footer class="ft">
+ <div class="ft-in">
+  <a class="lk" href="#top" data-totop style="--h:34px" aria-label="Groundline, back to top" data-lockup></a>
+  <nav aria-label="Footer">
+   <a href="#case-study">Case study</a>
+   <a href="#team">Team</a>
+   <a href="#thanks">Acknowledgements</a>
+   <a href="https://github.com/groundline-dev/groundline-dev.github.io">GitHub</a>
+  </nav>
+ </div>
+</footer>
+
+<script src="js/site.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,51 @@
+/* =====================================================================
+   Groundline design tokens
+   Source: Groundline design system (Shannon). Change values here only.
+   Light is the default; dark follows the visitor's system setting,
+   or is forced with <html data-theme="dark"> / data-theme="light".
+   ===================================================================== */
+:root{
+  color-scheme:light;
+  /* colour */
+  --bg:#F4F5FB;            /* surface */
+  --raised:#FFFFFF;        /* surface-raised */
+  --ink:#14142B;
+  --muted:#5A5C78;         /* ink-muted */
+  --line:#DCDEEB;          /* decorative dividers only */
+  --line-s:#7E829E;        /* line-strong: control borders */
+  --accent:#5B3BE6;        /* text-safe violet for links and buttons */
+  --on-accent:#FFFFFF;
+  --violet:#7C5CFF;        /* brand-violet: logo gradient and graphics only */
+  --cyan:#3CC8FF;          /* brand-cyan: logo gradient and graphics only */
+  --eye:#14142B;           /* the groundhog's eye */
+  --cov:#0F7A4D; --cov-s:#E3F4EC;   /* status: covered */
+  --par:#8A5300; --par-s:#FBF0DC;   /* status: partial */
+  --mis:#B42318; --mis-s:#FBE6E4;   /* status: missing */
+  --shadow:0 1px 2px rgba(20,20,43,.06),0 4px 16px rgba(20,20,43,.06);
+
+  /* type */
+  --font:"Space Grotesk";
+
+  /* layout */
+  --hh:69px;               /* header height */
+  --sbw:300px;             /* desktop sidebar width */
+  --radius-sm:6px;
+  --radius-md:12px;
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#0E0F1C; --raised:#171930; --ink:#FFFFFF; --muted:#A4A6C0;
+    --line:#2A2C45; --line-s:#6B6E91; --accent:#A994FF; --on-accent:#0E0F1C; --eye:#0E0F1C;
+    --cov:#4ADE80; --cov-s:#12291F; --par:#FBBF24; --par-s:#2A2010; --mis:#FF8A80; --mis-s:#2E1416;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0E0F1C; --raised:#171930; --ink:#FFFFFF; --muted:#A4A6C0;
+  --line:#2A2C45; --line-s:#6B6E91; --accent:#A994FF; --on-accent:#0E0F1C; --eye:#0E0F1C;
+  --cov:#4ADE80; --cov-s:#12291F; --par:#FBBF24; --par-s:#2A2010; --mis:#FF8A80; --mis-s:#2E1416;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
