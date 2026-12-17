@@ -1,0 +1,69 @@
+/* =====================================================================
+   Case study diagrams: inline SVG figures marked <figure class="fig dg" data-dg>.
+   Every colour comes from css/tokens.css, so light, dark and a forced
+   data-theme all work. Every rule is scoped under .dg; every class starts dg-.
+   Animations play once when the figure scrolls into view (js/diagrams.js),
+   then hold on the final frame. Without JavaScript, or with reduced motion,
+   the final frame shows straight away.
+   ===================================================================== */
+.dg{
+  --dg-surface:var(--raised);   /* the diagram card */
+  --dg-box:var(--bg);           /* gray boxes */
+  --dg-box-line:var(--line);    /* gray box outlines */
+  --dg-frame:var(--line-s);     /* frames such as "Your app" */
+  --dg-line:var(--line-s);      /* arrows */
+  --dg-ink:var(--ink);
+  --dg-muted:var(--muted);
+  --dg-gl:var(--accent);        /* Groundline, and only Groundline */
+  --dg-on-gl:var(--on-accent);
+}
+.dg .dg-card{background:var(--dg-surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;overflow-x:auto}
+.dg .dg-svg{display:block;width:100%;min-width:600px;height:auto;font-family:var(--font),system-ui,sans-serif}
+.dg .dg-under{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.dg .dg-replay{flex:none;margin-top:10px;font:13px var(--font),system-ui,sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line-s);border-radius:var(--radius-sm);padding:4px 10px;cursor:pointer}
+.dg .dg-replay:hover{color:var(--ink)}
+
+/* ---------- shapes and labels ---------- */
+.dg .dg-frame{fill:none;stroke:var(--dg-frame);stroke-width:1.25}
+.dg .dg-frame-label{font-size:12px;font-weight:600;fill:var(--dg-muted);letter-spacing:.02em}
+.dg .dg-box{fill:var(--dg-box);stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-box-label{font-size:13px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central}
+.dg .dg-gl{fill:var(--dg-gl)}
+.dg .dg-gl-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);text-anchor:middle;dominant-baseline:central}
+.dg .dg-arrow{fill:none;stroke:var(--dg-line);stroke-width:1.25;marker-end:var(--dg-ah)}
+.dg .dg-arrow.dg-both{marker-start:var(--dg-ah)}
+.dg .dg-link{fill:none;stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-ah{fill:var(--dg-line)}
+.dg .dg-arrow-label{font-size:11px;fill:var(--dg-muted);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--dg-surface);stroke-width:4px;stroke-linejoin:round}
+.dg .dg-mono{font-family:var(--mono)}
+.dg .dg-door{fill:var(--dg-surface);stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-door-label{font-size:11.5px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central;font-family:var(--mono)}
+.dg .dg-card-label{font-size:12.5px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-gl-card-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);dominant-baseline:central}
+.dg .dg-dot{fill:var(--dg-ink)}
+.dg .dg-dot.dg-resp{fill:var(--dg-surface);stroke:var(--dg-ink);stroke-width:1.5}
+.dg .dg-th{font-size:11px;font-weight:600;fill:var(--dg-muted);dominant-baseline:central}
+.dg .dg-td{font-size:12px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-c{text-anchor:middle}
+.dg .dg-fail{font-weight:700}
+.dg .dg-rule{stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-note{font-size:11px;fill:var(--dg-muted)}
+
+/* ---------- animation (only while js/diagrams.js has set .play) ---------- */
+.dg .dg-a-fadeout,.dg .dg-a-travel{opacity:0}
+.dg .play .dg-a-fadein {animation:dg-fade-in  var(--t,.4s) ease-out var(--d,0s) both}
+.dg .play .dg-a-fadeout{animation:dg-fade-out var(--t,.3s) ease-in  var(--d,0s) both}
+.dg .play .dg-a-slide  {animation:dg-slide    var(--t,.7s) cubic-bezier(.4,0,.2,1) var(--d,0s) both}
+.dg .play .dg-a-slidein{animation:dg-slide-in var(--t,.6s) cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+.dg .play .dg-a-drop   {animation:dg-drop     var(--t,.6s) cubic-bezier(.3,.8,.3,1.1) var(--d,0s) both}
+.dg .play .dg-a-travel {animation:dg-travel   var(--t,.6s) ease-in-out var(--d,0s) both}
+.dg .play.paused *{animation-play-state:paused!important}
+@keyframes dg-fade-in {from{opacity:0}to{opacity:1}}
+@keyframes dg-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes dg-slide   {from{transform:translateX(var(--dx))}to{transform:none}}
+@keyframes dg-slide-in{from{transform:translateX(var(--dx));opacity:0}to{transform:none;opacity:1}}
+@keyframes dg-drop    {from{transform:translateY(-140px);opacity:0}50%{opacity:1}to{transform:none;opacity:1}}
+@keyframes dg-travel  {0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .dg .play *,.dg .play.paused *{animation:none!important}
+}

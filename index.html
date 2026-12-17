@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/diagrams.css">
 </head>
 
 <!-- Site settings. See README.md for every option. -->
@@ -195,16 +196,200 @@
 
     <h3 id="system-overview">3.1 System overview</h3>
     <p>This section on system overview opens with the one idea a reader should leave with, then gives the context an engineer needs to follow the rest. Placeholder text stands in until the write-up lands.</p>
-    <figure class="fig">
-     <div class="box">
-      <!-- Replace this placeholder with an <img src="assets/..."> or an inline SVG -->
-      <svg viewBox="0 0 460 200" fill="none" stroke-width="1.5" aria-hidden="true">
-       <rect x="10" y="70" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="175" y="20" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/>
-       <rect x="175" y="120" width="110" height="60" rx="10" stroke="var(--line-s)" fill="var(--bg)"/><rect x="340" y="70" width="110" height="60" rx="10" stroke="var(--accent)" fill="var(--bg)"/>
-       <path d="M120 100h25v-50h30M120 100h25v50h30M285 50h25v50h30M285 150h25v-50h30" stroke="var(--line-s)"/>
-      </svg>
+    <figure class="fig dg" data-dg>
+     <div class="dg-card">
+      <svg class="dg-svg" viewBox="0 0 720 300" role="img" style="--dg-ah:url(#dg1-ah)" aria-labelledby="dg1-t dg1-d">
+          <title id="dg1-t">Groundline as a Python library</title>
+          <desc id="dg1-d">Inside Your app: Record visit, then Write note, then Groundline, then Show clinician. Groundline calls the Anthropic API with your API key.</desc>
+          <defs><marker id="dg1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah" d="M0,1 L9,5 L0,9 z"/></marker></defs>
+      
+          <rect class="dg-frame" x="10" y="30" width="540" height="240" rx="12"/>
+          <text class="dg-frame-label" x="26" y="54">Your app</text>
+      
+          <!-- arrows before Groundline is inserted -->
+          <g class="dg-a-fadeout" style="--d:.3s;--t:.3s">
+            <line class="dg-arrow" x1="190" y1="150" x2="239" y2="150"/>
+            <line class="dg-arrow" x1="350" y1="150" x2="399" y2="150"/>
+          </g>
+          <!-- arrows after -->
+          <g class="dg-a-fadein" style="--d:1.5s;--t:.4s">
+            <line class="dg-arrow" x1="140" y1="150" x2="169" y2="150"/>
+            <line class="dg-arrow" x1="280" y1="150" x2="309" y2="150"/>
+            <line class="dg-arrow" x1="390" y1="150" x2="419" y2="150"/>
+          </g>
+      
+          <g class="dg-a-slide" style="--dx:50px;--d:.4s">
+            <rect class="dg-box" x="30" y="122" width="110" height="56" rx="8"/>
+            <text class="dg-box-label" x="85" y="150">Record visit</text>
+          </g>
+          <g class="dg-a-slide" style="--dx:70px;--d:.4s">
+            <rect class="dg-box" x="170" y="122" width="110" height="56" rx="8"/>
+            <text class="dg-box-label" x="225" y="150">Write note</text>
+          </g>
+          <g class="dg-a-slide" style="--dx:-20px;--d:.4s">
+            <rect class="dg-box" x="420" y="122" width="110" height="56" rx="8"/>
+            <text class="dg-box-label" x="475" y="150">Show clinician</text>
+          </g>
+      
+          <g class="dg-a-drop" style="--d:1s">
+            <rect class="dg-gl" x="310" y="110" width="80" height="80" rx="10"/>
+            <text class="dg-gl-label" x="350" y="150">Groundline</text>
+          </g>
+      
+          <g class="dg-a-fadein" style="--d:2.1s;--t:.5s">
+            <path class="dg-arrow" d="M350 110 V92 H655 V121"/>
+            <text class="dg-arrow-label" x="608" y="82">your API key</text>
+          </g>
+      
+          <rect class="dg-box" x="600" y="122" width="110" height="56" rx="8"/>
+          <text class="dg-box-label" x="655" y="150">Anthropic API</text>
+        </svg>
      </div>
-     <figcaption>Figure 3: placeholder for “System overview”</figcaption>
+     <div class="dg-under">
+      <figcaption>Figure 3: The library runs the check inside your own Python app, before the clinician sees the note.</figcaption>
+      <button class="dg-replay" type="button" hidden aria-label="Replay figure 3">↻ Replay</button>
+     </div>
+    </figure>
+    <figure class="fig dg" data-dg>
+     <div class="dg-card">
+      <svg class="dg-svg" viewBox="0 0 720 300" role="img" style="--dg-ah:url(#dg2-ah)" aria-labelledby="dg2-t dg2-d">
+          <title id="dg2-t">Groundline as a self-hosted service</title>
+          <desc id="dg2-d">A Python app, a JavaScript app and a Go app send requests to POST /v1/omissions or POST /v1/commissions on Groundline inside Your AWS account, and get back flagged, score and findings. Groundline calls the Anthropic API with your API key.</desc>
+          <defs><marker id="dg2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah" d="M0,1 L9,5 L0,9 z"/></marker></defs>
+      
+          <!-- callers -->
+          <rect class="dg-box" x="16" y="72"  width="110" height="36" rx="8"/>
+          <text class="dg-box-label" x="71" y="90">Python app</text>
+          <rect class="dg-box" x="16" y="132" width="110" height="36" rx="8"/>
+          <text class="dg-box-label" x="71" y="150">JavaScript app</text>
+          <rect class="dg-box" x="16" y="192" width="110" height="36" rx="8"/>
+          <text class="dg-box-label" x="71" y="210">Go app</text>
+      
+          <!-- request / response lines -->
+          <line class="dg-arrow dg-both" x1="127" y1="90"  x2="225" y2="110"/>
+          <line class="dg-arrow dg-both" x1="127" y1="150" x2="225" y2="190"/>
+          <line class="dg-arrow dg-both" x1="127" y1="210" x2="225" y2="190"/>
+      
+          <!-- the account -->
+          <rect class="dg-frame" x="236" y="30" width="294" height="240" rx="12"/>
+          <text class="dg-frame-label" x="252" y="54">Your AWS account</text>
+      
+          <!-- doors on the frame's left edge -->
+          <rect class="dg-door" x="226" y="96"  width="156" height="28" rx="6"/>
+          <text class="dg-door-label" x="304" y="110">POST /v1/omissions</text>
+          <rect class="dg-door" x="226" y="176" width="156" height="28" rx="6"/>
+          <text class="dg-door-label" x="304" y="190">POST /v1/commissions</text>
+      
+          <line class="dg-arrow" x1="382" y1="110" x2="419" y2="134"/>
+          <line class="dg-arrow" x1="382" y1="190" x2="419" y2="166"/>
+      
+          <rect class="dg-gl" x="420" y="110" width="80" height="80" rx="10"/>
+          <text class="dg-gl-label" x="460" y="150">Groundline</text>
+      
+          <g class="dg-a-fadein" style="--d:1.2s;--t:.4s">
+            <line class="dg-arrow" x1="500" y1="150" x2="599" y2="150"/>
+            <text class="dg-arrow-label" x="560" y="139">your API key</text>
+          </g>
+      
+          <rect class="dg-box" x="600" y="122" width="110" height="56" rx="8"/>
+          <text class="dg-box-label" x="655" y="150">Anthropic API</text>
+      
+          <!-- response label -->
+          <g class="dg-a-fadein" style="--d:2.2s;--t:.4s">
+            <text class="dg-arrow-label dg-mono" x="122" y="254">flagged · score · findings</text>
+          </g>
+      
+          <!-- requests: Python → omissions, JavaScript → commissions, Go → commissions -->
+          <circle class="dg-dot dg-a-travel" cx="128" cy="90"  r="4.5" style="--dx:96px;--dy:20px;--d:.3s"/>
+          <circle class="dg-dot dg-a-travel" cx="128" cy="150" r="4.5" style="--dx:96px;--dy:40px;--d:.45s"/>
+          <circle class="dg-dot dg-a-travel" cx="128" cy="210" r="4.5" style="--dx:96px;--dy:-20px;--d:.6s"/>
+          <!-- responses -->
+          <circle class="dg-dot dg-resp dg-a-travel" cx="224" cy="110" r="4.5" style="--dx:-96px;--dy:-20px;--d:1.7s"/>
+          <circle class="dg-dot dg-resp dg-a-travel" cx="224" cy="190" r="4.5" style="--dx:-96px;--dy:-40px;--d:1.85s"/>
+          <circle class="dg-dot dg-resp dg-a-travel" cx="224" cy="190" r="4.5" style="--dx:-96px;--dy:20px;--d:2s"/>
+        </svg>
+     </div>
+     <div class="dg-under">
+      <figcaption>Figure 4: Deployed in your own AWS account, one Groundline serves any app over HTTPS, and the text stays in your account.</figcaption>
+      <button class="dg-replay" type="button" hidden aria-label="Replay figure 4">↻ Replay</button>
+     </div>
+    </figure>
+    <figure class="fig dg" data-dg>
+     <div class="dg-card">
+      <svg class="dg-svg" viewBox="0 0 720 300" role="img" style="--dg-ah:url(#dg3-ah)" aria-labelledby="dg3-t dg3-d">
+          <title id="dg3-t">Groundline as DeepEval metrics</title>
+          <desc id="dg3-d">The DeepEval metrics stack holds Summarization, Faithfulness and Hallucination, plus Groundline Omission and Groundline Commission, which call your Groundline service, which calls the Anthropic API. In the report, Faithfulness passes at 0.67 while Groundline Commission fails at 0.17, for a summary that says 800 mg where the transcript says 600 mg.</desc>
+          <defs><marker id="dg3-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah" d="M0,1 L9,5 L0,9 z"/></marker></defs>
+      
+          <rect class="dg-frame" x="10" y="30" width="190" height="232" rx="12"/>
+          <text class="dg-frame-label" x="24" y="52">DeepEval metrics</text>
+      
+          <rect class="dg-box" x="22" y="66"  width="166" height="30" rx="6"/>
+          <text class="dg-card-label" x="34" y="81">Summarization</text>
+          <rect class="dg-box" x="22" y="104" width="166" height="30" rx="6"/>
+          <text class="dg-card-label" x="34" y="119">Faithfulness</text>
+          <rect class="dg-box" x="22" y="142" width="166" height="30" rx="6"/>
+          <text class="dg-card-label" x="34" y="157">Hallucination</text>
+      
+          <g class="dg-a-slidein" style="--dx:140px;--d:.4s">
+            <rect class="dg-gl" x="22" y="180" width="166" height="30" rx="6"/>
+            <text class="dg-gl-card-label" x="34" y="195">Groundline Omission</text>
+          </g>
+          <g class="dg-a-slidein" style="--dx:140px;--d:.7s">
+            <rect class="dg-gl" x="22" y="218" width="166" height="30" rx="6"/>
+            <text class="dg-gl-card-label" x="34" y="233">Groundline Commission</text>
+          </g>
+      
+          <!-- line from the two Groundline cards to the service -->
+          <g class="dg-a-fadein" style="--d:1.4s;--t:.4s">
+            <path class="dg-link" d="M188 195 H212 M188 233 H212 M212 195 V233"/>
+            <line class="dg-arrow" x1="212" y1="214" x2="429" y2="214"/>
+            <text class="dg-arrow-label" x="320" y="203">your Groundline service</text>
+          </g>
+      
+          <g class="dg-a-fadein" style="--d:1.5s;--t:.4s">
+            <rect class="dg-gl" x="430" y="174" width="80" height="80" rx="10"/>
+            <text class="dg-gl-label" x="470" y="214">Groundline</text>
+          </g>
+      
+          <g class="dg-a-fadein" style="--d:1.9s;--t:.4s">
+            <path class="dg-arrow" d="M510 214 H655 V179"/>
+            <text class="dg-arrow-label" x="582" y="228">your API key</text>
+          </g>
+      
+          <rect class="dg-box" x="600" y="122" width="110" height="56" rx="8"/>
+          <text class="dg-box-label" x="655" y="150">Anthropic API</text>
+      
+          <!-- report table -->
+          <g class="dg-a-fadein" style="--d:2.3s;--t:.5s">
+            <rect x="225" y="50" width="320" height="78" rx="6" fill="var(--dg-surface)" stroke="var(--dg-box-line)"/>
+            <path d="M226 51 H544 V76 H226 Z" fill="var(--dg-box)"/>
+            <line class="dg-rule" x1="225" y1="76"  x2="545" y2="76"/>
+            <line class="dg-rule" x1="225" y1="102" x2="545" y2="102"/>
+            <text class="dg-th" x="236" y="63">Metric</text>
+            <text class="dg-th dg-c" x="400" y="63">Score</text>
+            <text class="dg-th dg-c" x="460" y="63">Threshold</text>
+            <text class="dg-th dg-c" x="520" y="63">Status</text>
+      
+            <text class="dg-td" x="236" y="89">Faithfulness</text>
+            <text class="dg-td dg-c" x="400" y="89">0.67</text>
+            <text class="dg-td dg-c" x="460" y="89">0.50</text>
+            <text class="dg-td dg-c" x="520" y="89">PASS</text>
+      
+            <text class="dg-td" x="236" y="115">Groundline Commission</text>
+            <text class="dg-td dg-c" x="400" y="115">0.17</text>
+            <text class="dg-td dg-c" x="460" y="115">0.50</text>
+            <text class="dg-td dg-c dg-fail" x="520" y="115">FAIL</text>
+          </g>
+          <g class="dg-a-fadein" style="--d:2.6s;--t:.4s">
+            <text class="dg-note" x="225" y="146">Summary: 800 mg. Transcript: 600 mg.</text>
+          </g>
+        </svg>
+     </div>
+     <div class="dg-under">
+      <figcaption>Figure 5: Groundline’s checks appear as metrics beside DeepEval’s own, and catch a dose error that Faithfulness passes.</figcaption>
+      <button class="dg-replay" type="button" hidden aria-label="Replay figure 5">↻ Replay</button>
+     </div>
     </figure>
     <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
     <p>Close by linking system overview to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
@@ -225,7 +410,7 @@
        <path d="M120 100h25v-50h30M120 100h25v50h30M285 50h25v50h30M285 150h25v-50h30" stroke="var(--line-s)"/>
       </svg>
      </div>
-     <figcaption>Figure 4: placeholder for “Scoring coverage”</figcaption>
+     <figcaption>Figure 6: placeholder for “Scoring coverage”</figcaption>
     </figure>
     <p>A second paragraph carries the detail: what the team tried, what it learned along the way, and the evidence behind each claim. Keep sentences short and say exactly what is missing and why it matters.</p>
     <p>Close by linking scoring coverage to the next part of the story, so the page reads as one continuous argument rather than a set of separate notes.</p>
@@ -361,5 +546,6 @@
 </footer>
 
 <script src="js/site.js" defer></script>
+<script src="js/diagrams.js" defer></script>
 </body>
 </html>
