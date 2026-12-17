@@ -57,6 +57,8 @@ Edit the HTML inside `<article id="cs-content">` in `index.html`.
 - `<h2>` starts a section and `<h3>` a subsection. Number them in the text ("2.3 Scoring coverage"). The outline copies them as written.
 - Give each heading a short `id` so links stay stable. A missing one is made from the heading text.
 - **Figures:** use `<figure class="fig"><img src="assets/diagram.svg" alt="…"><figcaption>…</figcaption></figure>`.
+- **Diagrams that follow light and dark:** an SVG loaded with `<img>` can't read the page's colours, so diagrams are inline SVG in `<figure class="fig dg" data-dg>`. Their styles are in `css/diagrams.css` (everything scoped under `.dg`, colours from `css/tokens.css`), and `js/diagrams.js` plays each animation once when it scrolls into view and adds a Replay button. Copy an existing one, such as the System overview figures, and give its marker and title ids a new prefix (`dg4-`).
+- **Chart colours:** use `--accent` for Groundline and `--chart-other` for everything else. `--chart-1` to `--chart-4` are for when each series needs its own colour, and `--chart-ramp-1` to `--chart-ramp-6` are for amounts, low to high.
 - **Tables:** wrap them in `<div class="tbl">`.
 - **Code:** use `<pre><code>`.
 

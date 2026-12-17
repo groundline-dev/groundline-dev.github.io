@@ -23,8 +23,21 @@
   --mis:#B42318; --mis-s:#FBE6E4;   /* status: missing */
   --shadow:0 1px 2px rgba(20,20,43,.06),0 4px 16px rgba(20,20,43,.06);
 
+  /* charts (Groundline chart palette). Groundline itself uses --accent.
+     --chart-other: the gray for everything that isn't Groundline.
+     --chart-1…4: series colours, used in this order only when each series
+       needs its own colour; past four, group the rest as Other.
+     --chart-ramp-1…6: one hue, low to high, for amounts (heatmaps, shaded
+       ranges). Step 1 is too close to the page to stand alone as a mark;
+       use it for area fills behind other content. */
+  --chart-other:#A3A6BC;
+  --chart-1:#6A4CF0; --chart-2:#1A9BD6; --chart-3:#D9498F; --chart-4:#C98500;
+  --chart-ramp-1:#EEEAFF; --chart-ramp-2:#CFC4FF; --chart-ramp-3:#A996FF;
+  --chart-ramp-4:#7C5CFF; --chart-ramp-5:#5B3BE6; --chart-ramp-6:#3B22A3;
+
   /* type */
   --font:"Space Grotesk";
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 
   /* layout */
   --hh:69px;               /* header height */
@@ -40,6 +53,10 @@
     --line:#2A2C45; --line-s:#6B6E91; --accent:#A994FF; --on-accent:#0E0F1C; --eye:#0E0F1C;
     --cov:#4ADE80; --cov-s:#12291F; --par:#FBBF24; --par-s:#2A2010; --mis:#FF8A80; --mis-s:#2E1416;
     --shadow:0 1px 2px rgba(0,0,0,.4);
+    --chart-other:#6B6E91;
+    --chart-1:#8A6CFA; --chart-2:#1C9FD6; --chart-3:#DB5596; --chart-4:#C98E12;
+    --chart-ramp-1:#2B2560; --chart-ramp-2:#3D2F94; --chart-ramp-3:#5A42CF;
+    --chart-ramp-4:#7C5CFF; --chart-ramp-5:#A994FF; --chart-ramp-6:#D6CCFF;
   }
 }
 :root[data-theme=dark]{
@@ -48,4 +65,8 @@
   --line:#2A2C45; --line-s:#6B6E91; --accent:#A994FF; --on-accent:#0E0F1C; --eye:#0E0F1C;
   --cov:#4ADE80; --cov-s:#12291F; --par:#FBBF24; --par-s:#2A2010; --mis:#FF8A80; --mis-s:#2E1416;
   --shadow:0 1px 2px rgba(0,0,0,.4);
+  --chart-other:#6B6E91;
+  --chart-1:#8A6CFA; --chart-2:#1C9FD6; --chart-3:#DB5596; --chart-4:#C98E12;
+  --chart-ramp-1:#2B2560; --chart-ramp-2:#3D2F94; --chart-ramp-3:#5A42CF;
+  --chart-ramp-4:#7C5CFF; --chart-ramp-5:#A994FF; --chart-ramp-6:#D6CCFF;
 }
