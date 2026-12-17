@@ -1,0 +1,40 @@
+/* =====================================================================
+   Landing page styles (REPLACEABLE).
+   Everything here is scoped to #welcome so it can't affect the rest of
+   the site. When the real landing page arrives, replace this file's
+   contents with its styles, keeping every selector under #welcome.
+   ===================================================================== */
+
+#welcome{min-height:100svh;padding:calc(var(--hh) + clamp(32px,6vw,88px)) 24px clamp(48px,6vw,96px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center;max-width:1168px;margin:0 auto}
+#welcome h1{font-size:clamp(40px,6vw,56px);line-height:1.02;letter-spacing:-.04em}
+#welcome .pitch{font-size:20px;line-height:30px;color:var(--muted);max-width:34ch;margin:24px 0 32px}
+#welcome .btns{display:flex;flex-wrap:wrap;gap:12px}
+#welcome .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line-s);color:var(--ink);background:var(--raised)}
+#welcome .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#welcome .btn svg{width:18px;height:18px}
+
+/* sample illustration: a source compared with its summary */
+#welcome .ill{background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:start}
+#welcome .doc h3{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:6px}
+#welcome .doc h3 svg{width:16px;height:16px}
+#welcome .row{display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 8px;border-radius:6px;margin-bottom:6px}
+#welcome .bar{height:8px;border-radius:4px;background:var(--line);flex:1}
+#welcome .row.cov{background:var(--cov-s)}#welcome .row.par{background:var(--par-s)}#welcome .row.mis{background:var(--mis-s)}
+#welcome .cov .badge{color:var(--cov)}#welcome .par .badge{color:var(--par)}#welcome .mis .badge{color:var(--mis)}
+#welcome .links{position:relative;height:100%}
+#welcome .links svg{position:absolute;inset:0;width:100%;height:100%}
+#welcome .meter{grid-column:1/-1;display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+#welcome .meter b{font-size:32px;letter-spacing:-.03em}
+#welcome .meter span{font-size:14px;color:var(--muted)}
+#welcome .meter .track{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+
+@media (max-width:860px){
+  #welcome{grid-template-columns:minmax(0,1fr);min-height:auto}
+  #welcome .pitch{max-width:none}
+}
+@media (max-width:480px){
+  #welcome .ill{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);padding:12px;gap:6px}
+  #welcome .badge{font-size:0;gap:0}
+  #welcome .badge svg{width:16px;height:16px}
+  #welcome .row{padding:6px}
+}
