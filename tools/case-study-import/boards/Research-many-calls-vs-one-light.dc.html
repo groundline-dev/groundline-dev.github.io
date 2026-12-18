@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research: Many calls vs one, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+figure{margin:0}
+svg.dgm{display:block;width:100%;height:auto;font-family:var(--font);background:var(--bg)}
+figcaption{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted);max-width:1100px}
+/* shared shapes */
+.t{font-size:16px;fill:var(--ink)}
+.tm{font-size:16px;fill:var(--muted)}
+.tb{font-weight:600}
+.mid{text-anchor:middle;dominant-baseline:central}
+.card{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.panel-gl{fill:var(--gl-tint);stroke:var(--gl-tint-line);stroke-width:1.5}
+.panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.box{fill:var(--surface);stroke:var(--line-s);stroke-width:1.5}
+.gl-fill{fill:var(--gl)}
+.gl-line{fill:var(--bg);stroke:var(--gl);stroke-width:2.5}
+.o-fill{fill:var(--other)}
+.plain{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.pill{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.bar{fill:var(--line)}
+.arr{fill:none;stroke:var(--line-s);stroke-width:1.75}
+.ah{fill:var(--line-s)}
+.ok-s{fill:var(--ok-s);stroke:var(--ok);stroke-width:1.25}
+.bad-s{fill:var(--bad-s);stroke:var(--bad);stroke-width:1.25}
+/* text in boxes (HTML inside SVG so it wraps) */
+.fo{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;font:16px/22px var(--font);color:var(--ink)}
+.fo.top{justify-content:flex-start}
+.fo b{font-weight:600}
+.fo .m{color:var(--muted)}
+.fo .c{text-align:center;align-items:center}
+.on-gl{color:var(--on-gl)}
+.on-gl .m{color:var(--on-gl);opacity:.85}
+.on-o{color:var(--on-other)}
+.on-o .m{color:var(--on-other);opacity:.85}
+.em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--gl)}
+.on-gl .em{text-decoration-color:var(--gl-emph)}
+.mono{font-family:var(--mono)}
+.illus{font-size:16px;fill:var(--muted);font-style:italic}
+.rb svg.dgm{width:100%}
+.rb .cap{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted)}
+
+</style>
+</helmet>
+<div class="rb" style="--bg:#FFFFFF;--surface:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E; --gl:#5B3BE6;--on-gl:#FFFFFF;--gl-tint:#F3F0FF;--gl-tint-line:#CFC4FF;--gl-emph:#CFC4FF; --other:#5A5C78;--on-other:#FFFFFF;--bar:#A3A6BC; --ok:#0F7A4D;--ok-s:#E3F4EC;--bad:#B42318;--bad-s:#FBE6E4;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:1248px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;color:var(--ink);font:16px/1.5 var(--font)">
+<svg class="dgm" viewBox="0 0 1200 560" role="img" aria-labelledby="t6-t-manycallsvsonel t6-d-manycallsvsonel"><title id="t6-t-manycallsvsonel">Checking facts: a decision model vs. one Opus call</title><desc id="t6-d-manycallsvsonel">Left, first design: Jev, one call per fact. Four illustrative facts each go to their own Jev call; one Jev output shows probabilities present 0.08, partial 0.12, absent 0.80. 70 to 500 milliseconds per call, no BAA. Right, shipped: Opus, one call for all facts. The same four facts go together to one Opus call, which returns a table with a label, a quote from the note and a confidence from 0 to 100 for each fact, for example partial, left shoulder pain, 85. BAA-eligible. Values are illustrative.</desc><defs><marker id="t6-ah-manycallsvsonel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L9,5 L0,9 z"/></marker></defs><rect class="panel" x="30" y="30" width="555" height="450" rx="16"/><rect class="panel-gl" x="615" y="30" width="555" height="450" rx="16"/><foreignObject x="54" y="44" width="510" height="34"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b style="font-size:20px">First design: Jev, one call per fact</b></div></foreignObject><foreignObject x="639" y="44" width="510" height="34"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b style="font-size:20px">Shipped: Opus, one call for all facts</b></div></foreignObject><rect class="pill" x="50" y="100" width="200" height="40" rx="20"/><text class="t mid" x="150.0" y="120">Allergic to penicillin</text><path class="arr" marker-end="url(#t6-ah-manycallsvsonel)" d="M250 120 H289"/><rect class="o-fill" x="290" y="100" width="70" height="40" rx="8"/><text class="mid" x="325" y="120" style="font-size:16px;font-weight:600;fill:var(--on-other)">Jev</text><rect class="pill" x="50" y="162" width="200" height="40" rx="20"/><text class="t mid" x="150.0" y="182">Lisinopril 10 mg</text><path class="arr" marker-end="url(#t6-ah-manycallsvsonel)" d="M250 182 H289"/><rect class="o-fill" x="290" y="162" width="70" height="40" rx="8"/><text class="mid" x="325" y="182" style="font-size:16px;font-weight:600;fill:var(--on-other)">Jev</text><rect class="pill" x="50" y="224" width="200" height="40" rx="20"/><text class="t mid" x="150.0" y="244">Left shoulder pain</text><path class="arr" marker-end="url(#t6-ah-manycallsvsonel)" d="M250 244 H289"/><rect class="o-fill" x="290" y="224" width="70" height="40" rx="8"/><text class="mid" x="325" y="244" style="font-size:16px;font-weight:600;fill:var(--on-other)">Jev</text><rect class="pill" x="50" y="286" width="200" height="40" rx="20"/><text class="t mid" x="150.0" y="306">BP recheck in 4 weeks</text><path class="arr" marker-end="url(#t6-ah-manycallsvsonel)" d="M250 306 H289"/><rect class="o-fill" x="290" y="286" width="70" height="40" rx="8"/><text class="mid" x="325" y="306" style="font-size:16px;font-weight:600;fill:var(--on-other)">Jev</text><text class="tm" x="378" y="108" style="dominant-baseline:central">present</text><rect x="446" y="103" width="7" height="10" rx="3" fill="var(--bar)"/><text class="t" x="572" y="108" style="text-anchor:end;dominant-baseline:central">0.08</text><text class="tm" x="378" y="132" style="dominant-baseline:central">partial</text><rect x="446" y="127" width="10" height="10" rx="3" fill="var(--bar)"/><text class="t" x="572" y="132" style="text-anchor:end;dominant-baseline:central">0.12</text><text class="tm" x="378" y="156" style="dominant-baseline:central">absent</text><rect x="446" y="151" width="67" height="10" rx="3" fill="var(--bar)"/><text class="t" x="572" y="156" style="text-anchor:end;dominant-baseline:central">0.80</text><text class="illus" x="50" y="460">illustrative example</text><rect class="pill" x="645" y="90" width="210" height="40" rx="20"/><text class="t mid" x="750.0" y="110">Allergic to penicillin</text><rect class="pill" x="875" y="90" width="210" height="40" rx="20"/><text class="t mid" x="980.0" y="110">Lisinopril 10 mg</text><rect class="pill" x="645" y="142" width="210" height="40" rx="20"/><text class="t mid" x="750.0" y="162">Left shoulder pain</text><rect class="pill" x="875" y="142" width="210" height="40" rx="20"/><text class="t mid" x="980.0" y="162">BP recheck in 4 weeks</text><path class="arr" d="M645 196 v10 h440 v-10 M865 206 v6"/><path class="arr" marker-end="url(#t6-ah-manycallsvsonel)" d="M865 212 V229"/><rect class="gl-fill" x="815" y="230" width="100" height="40" rx="8"/><text class="mid" x="865" y="250" style="font-size:16px;font-weight:600;fill:var(--on-gl)">Opus</text><path class="arr" marker-end="url(#t6-ah-manycallsvsonel)" d="M865 270 V289"/><rect x="645" y="290" width="500" height="160" rx="8" fill="var(--bg)" stroke="var(--line-s)" stroke-width="1.25"/><text class="tm tb" x="657" y="306" style="dominant-baseline:central">label</text><text class="tm tb" x="757" y="306" style="dominant-baseline:central">quote from the note</text><text class="tm tb" x="1133" y="306" style="dominant-baseline:central;text-anchor:end">confidence (0–100)</text><line x1="645" y1="322" x2="1145" y2="322" stroke="var(--line)"/><text class="t" x="657" y="338" style="dominant-baseline:central;font-family:var(--mono)">absent</text><text class="t" x="757" y="338" style="dominant-baseline:central">—</text><text class="t" x="1133" y="338" style="dominant-baseline:central;text-anchor:end">95</text><line x1="645" y1="354" x2="1145" y2="354" stroke="var(--line)"/><text class="t" x="657" y="370" style="dominant-baseline:central;font-family:var(--mono)">present</text><text class="t" x="757" y="370" style="dominant-baseline:central">“…”</text><text class="t" x="1133" y="370" style="dominant-baseline:central;text-anchor:end">90</text><line x1="645" y1="386" x2="1145" y2="386" stroke="var(--line)"/><text class="t" x="657" y="402" style="dominant-baseline:central;font-family:var(--mono)">partial</text><text class="t" x="757" y="402" style="dominant-baseline:central">“left shoulder pain”</text><text class="t" x="1133" y="402" style="dominant-baseline:central;text-anchor:end">85</text><line x1="645" y1="418" x2="1145" y2="418" stroke="var(--line)"/><text class="t" x="657" y="434" style="dominant-baseline:central;font-family:var(--mono)">present</text><text class="t" x="757" y="434" style="dominant-baseline:central">“…”</text><text class="t" x="1133" y="434" style="dominant-baseline:central;text-anchor:end">80</text><text class="illus" x="1145" y="470" style="text-anchor:end">illustrative example</text><rect class="pill" x="152" y="500" width="310" height="40" rx="20"/><text class="t mid" x="307" y="520">70–500 ms per call · no BAA</text><rect x="812" y="500" width="160" height="40" rx="20" fill="var(--bg)" stroke="var(--gl)" stroke-width="2"/><text class="mid" x="892" y="520" style="font-size:16px;font-weight:600;fill:var(--gl)">BAA-eligible</text></svg>
+<div class="cap">A decision model like Jev answers one question with probabilities over fixed choices, so we first checked each fact with its own fast call. To stay BAA-eligible, we moved to one Opus call for the whole list, asking for a quote as evidence and a 0–100 confidence for each label. Opus’s confidence is self-reported, not a calibrated probability.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1248,"height":696}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

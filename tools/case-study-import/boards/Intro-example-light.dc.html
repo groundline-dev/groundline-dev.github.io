@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intro example, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.gl-fig svg text{font-family:'Space Grotesk',system-ui,sans-serif;font-size:14px}
+.gl-fig .box{fill:var(--bg);stroke:var(--line);stroke-width:1}
+.gl-fig .ink{fill:var(--ink)}
+.gl-fig .mut{fill:var(--muted)}
+.gl-fig .who{fill:var(--muted);font-weight:600}
+.gl-fig .head{fill:var(--ink);font-weight:600}
+.gl-fig .acc{fill:var(--accent);font-weight:700}
+.gl-fig .slot{fill:none;stroke:var(--mis);stroke-width:1.5;stroke-dasharray:6 5}
+.gl-fig .slot-t{fill:var(--muted);font-size:13px;font-style:italic}
+.gl-fig .ln-mis{stroke:var(--mis);stroke-width:1.5;stroke-dasharray:6 5}
+.gl-fig .ln-acc{stroke:var(--accent);stroke-width:2}
+.gl-fig .ln-ok{stroke:var(--line-s);stroke-width:1.5}
+.gl-fig .pill-mis{fill:var(--mis-s)}
+.gl-fig .pill-mis-t{fill:var(--mis);font-size:13px;font-weight:600}
+.gl-fig .pill-acc{fill:var(--tint)}
+.gl-fig .pill-acc-t{fill:var(--accent);font-size:13px;font-weight:600}
+.gl-fig .dg-dot{fill:var(--ink)}
+.gl-fig .dg-a-travel{opacity:0}
+.gl-fig{--P:8s}
+@keyframes introex-0{0%{opacity:0}9.375%{opacity:0;animation-timing-function:ease-out}13.125%{opacity:1}100%{opacity:1}}
+@keyframes introex-1{0%{opacity:0}21.875%{opacity:0;animation-timing-function:ease-out}25.625%{opacity:1}100%{opacity:1}}
+@keyframes introex-2{0%{opacity:0}25.625%{opacity:0;animation-timing-function:ease-out}30.625%{opacity:1}100%{opacity:1}}
+@keyframes introex-3{0%{opacity:0}44.375%{opacity:0;animation-timing-function:ease-out}49.375%{opacity:1}100%{opacity:1}}
+@keyframes introex-4{0%{opacity:0}50.000%{opacity:0;animation-timing-function:ease-out}55.000%{opacity:1}100%{opacity:1}}
+@keyframes introex-5{0%{transform:none;opacity:0}2.500%{transform:none;opacity:0;animation-timing-function:ease-in-out}3.625%{opacity:1}8.875%{opacity:1}10.000%{transform:translateX(134px);opacity:0}100%{transform:translateX(134px);opacity:0}}
+@keyframes introex-6{0%{transform:none;opacity:0}15.000%{transform:none;opacity:0;animation-timing-function:ease-in-out}16.125%{opacity:1}21.375%{opacity:1}22.500%{transform:translateX(120px);opacity:0}100%{transform:translateX(120px);opacity:0}}
+@keyframes introex-7{0%{transform:none;opacity:0}33.125%{transform:none;opacity:0;animation-timing-function:ease-in-out}34.812%{opacity:1}42.688%{opacity:1}44.375%{transform:translateX(248px);opacity:0}100%{transform:translateX(248px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gl-fig *{animation:none!important}}
+</style>
+</helmet>
+<div class="gl-fig" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--accent:#5B3BE6;--tint:#EEEAFF;--mis:#B42318;--mis-s:#FBE6E4;width:680px;box-sizing:border-box;padding:24px;background:var(--raised);border-radius:12px;font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px">
+<svg viewBox="0 0 632 280" style="width:100%;height:auto;display:block" role="img" aria-label="A made-up visit transcript beside the AI-written note. The patient says they are allergic to penicillin, and the note has nothing about it: an omission. The doctor says 10 mg of lisinopril, and the note says 20 mg: a commission. The four-week blood pressure recheck appears in both.">
+<text x="0" y="16" class="head">Source: visit transcript</text>
+<text x="376" y="16" class="head">Summary: AI-written note</text>
+<rect x="0.5" y="32.5" width="255" height="239" rx="8" class="box"/>
+<rect x="376.5" y="32.5" width="255" height="239" rx="8" class="box"/>
+
+<text x="14" y="68"><tspan class="who">Doctor: </tspan><tspan class="ink">Any allergies?</tspan></text>
+<text x="14" y="90"><tspan class="who">Patient: </tspan><tspan class="ink">Penicillin. I broke</tspan></text>
+<text x="14" y="110" class="ink">out in a rash last time.</text>
+<g class="dg-a-fadein" style="--d:3.55s;--t:0.4s;animation:introex-3 var(--P) linear infinite"><line x1="256" y1="89" x2="390" y2="89" class="ln-mis"/>
+<rect x="390" y="58" width="228" height="62" rx="6" class="slot"/>
+<text x="504" y="93" text-anchor="middle" class="slot-t">Nothing here to point at</text></g>
+<g class="dg-a-fadein" style="--d:4.0s;--t:0.4s;animation:introex-4 var(--P) linear infinite"><rect x="268" y="77" width="96" height="24" rx="6" class="pill-mis"/>
+<g transform="translate(276 81.5) scale(0.625)" fill="none" stroke-width="1.9" stroke-linecap="round" style="stroke:var(--mis)" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.6"/><path d="M12 7.5v5.5M12 16.4v.1"/></g>
+<text x="296" y="94" class="pill-mis-t">Omission</text></g>
+
+<text x="14" y="150"><tspan class="who">Doctor: </tspan><tspan class="ink">Let's start</tspan></text>
+<text x="14" y="170"><tspan class="ink">lisinopril, </tspan><tspan class="acc">10 mg</tspan><tspan class="ink"> once a day.</tspan></text>
+<g class="dg-a-fadein" style="--d:1.75s;--t:0.3s;animation:introex-1 var(--P) linear infinite"><line x1="256" y1="160" x2="376" y2="160" class="ln-acc"/></g>
+<g class="dg-a-fadein" style="--d:2.05s;--t:0.4s;animation:introex-2 var(--P) linear infinite"><rect x="262" y="148" width="108" height="24" rx="6" class="pill-acc"/>
+<text x="316" y="165" text-anchor="middle" class="pill-acc-t">≠ Commission</text></g>
+<text x="390" y="165"><tspan class="ink">Lisinopril </tspan><tspan class="acc">20 mg</tspan><tspan class="ink"> once daily.</tspan></text>
+
+<text x="14" y="214"><tspan class="who">Doctor: </tspan><tspan class="ink">Come back in four</tspan></text>
+<text x="14" y="234" class="ink">weeks and we'll recheck</text>
+<text x="14" y="254" class="ink">your blood pressure.</text>
+<g class="dg-a-fadein" style="--d:0.75s;--t:0.3s;animation:introex-0 var(--P) linear infinite"><line x1="256" y1="234" x2="376" y2="234" class="ln-ok"/></g>
+<text x="390" y="239" class="ink">BP recheck in 4 weeks.</text>
+<circle class="dg-dot dg-a-travel" cx="256" cy="234" r="4.5" style="--d:0.2s;--t:0.6s;--dx:134px;--dy:0px;animation:introex-5 var(--P) linear infinite"/>
+<circle class="dg-dot dg-a-travel" cx="256" cy="160" r="4.5" style="--d:1.2s;--t:0.6s;--dx:120px;--dy:0px;animation:introex-6 var(--P) linear infinite"/>
+<circle class="dg-dot dg-a-travel" cx="256" cy="89" r="4.5" style="--d:2.65s;--t:0.9s;--dx:248px;--dy:0px;animation:introex-7 var(--P) linear infinite"/>
+</svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">A made-up visit. The changed dose leaves a wrong value in the note for an evaluator to find. The missing allergy leaves nothing at all.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":380}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

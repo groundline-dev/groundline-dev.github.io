@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Existing solutions overview, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.gl-tbl table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:22px;color:var(--ink)}
+.gl-tbl th,.gl-tbl td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line)}
+.gl-tbl thead th{font-weight:600;color:var(--muted);font-size:13px;line-height:18px}
+.gl-tbl tbody tr:last-child td{border-bottom:0}
+.gl-tbl .who{font-weight:600}
+.gl-tbl .num{font-variant-numeric:tabular-nums}
+.gl-tbl tr.key td{font-weight:700}
+.gl-tbl tr.key td:first-child{font-weight:600}
+.gl-tbl .foot{font-size:13px;line-height:20px;color:var(--muted);padding:12px 16px;border-top:1px solid var(--line)}
+.gl-tbl .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--chart-2);margin-right:6px;vertical-align:1px}
+</style>
+</helmet>
+<div class="gl-tbl" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--chart-other:#A3A6BC;--chart-2:#1A9BD6;width:680px;box-sizing:border-box;background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:'Space Grotesk',system-ui,sans-serif">
+<table><colgroup><col style="width:150px"><col style="width:150px"><col style="width:140px"><col></colgroup><thead><tr><th>Option</th><th>How it checks</th><th>What it returns</th><th>Drawback for a startup</th></tr></thead><tbody><tr><td><span class="who">Write your own</span></td><td>Any strategy you choose</td><td>Whatever you build</td><td>You must know enumerate-then-check, and measure its accuracy yourself</td></tr><tr><td><span class="who">Composo enumerate-then-check</span></td><td>Lists the facts, then checks each one, with a second look</td><td>Score, flag, missing facts with severity</td><td>Research code: you pull it out and integrate it yourself</td></tr><tr><td><span class="who">Composo Align</span></td><td>Not published</td><td>Score and an explanation</td><td>Sold to enterprises at an undisclosed price</td></tr><tr><td><span class="who">DeepEval Summarization&#8203;Metric</span></td><td>Five yes/no questions, answered from both texts</td><td>Score, its two parts, and a reason</td><td>No better than a coin flip on omissions</td></tr><tr><td><span class="who">DeepEval Hallucination&#8203;Metric</span></td><td>One prompt</td><td>Score</td><td>Doesn't look for omissions</td></tr></tbody></table>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":521}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

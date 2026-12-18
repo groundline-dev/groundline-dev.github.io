@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example result, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.gl-res{color:var(--ink)}
+.gl-res .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.gl-res .ttl{font-size:16px;font-weight:600}
+.gl-res .ttl span{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.gl-res .flag{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:700;white-space:nowrap}
+.gl-res .flag small{font-weight:400;margin-left:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.gl-res .f{display:grid;grid-template-columns:92px 132px 1fr;gap:4px 12px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:15px;line-height:22px}
+.gl-res .sev{font-weight:600}
+.gl-res .q{grid-column:3;font-size:13px;line-height:20px;color:var(--muted)}
+.gl-res .badge{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px 0 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;justify-self:start}
+.gl-res .badge svg{width:15px;height:15px}
+.gl-res .mis{background:var(--mis-s);color:var(--mis)} .gl-res .par{background:var(--par-s);color:var(--par)}
+.gl-res .sum{padding:12px 20px;font-size:13px;line-height:20px;color:var(--muted)}
+</style>
+</helmet>
+<div class="gl-res" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--accent:#5B3BE6;--on-accent:#FFFFFF;--tint:#EEEAFF;--chart-other:#A3A6BC;--chart-2:#1A9BD6;--cov:#0F7A4D;--cov-s:#E3F4EC;--par:#8A5300;--par-s:#FBF0DC;--mis:#B42318;--mis-s:#FBE6E4;width:680px;box-sizing:border-box;background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:'Space Grotesk',system-ui,sans-serif">
+<div class="top"><div class="ttl">Omission check<span>transcript.txt · note.txt</span></div><span class="flag">Flagged<small>0.95 ≥ 0.90</small></span></div><div class="f"><span class="sev">Critical</span><span class="badge mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.6"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>Absent · 0.95</span><span>Allergic to penicillin: rash last time.</span><span class="q">“Penicillin. I broke out in a rash last time.”</span></div><div class="f"><span class="sev">Critical</span><span class="badge par"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>Partial · 0.40</span><span>Start lisinopril 10 mg once daily.</span><span class="q">“Let’s start lisinopril, 10 mg once a day.”</span></div><div class="sum">3 facts: 1 present · 1 partial · 1 absent. Each finding quotes the transcript as evidence.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":275}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

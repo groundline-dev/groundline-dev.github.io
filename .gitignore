@@ -1,5 +1,9 @@
 # Discussion and planning notes (not published)
 ignore/
 
+# Case study importer: each person's last-run report
+tools/case-study-import/out/
+__pycache__/
+
 # OS and editor files
 .DS_Store

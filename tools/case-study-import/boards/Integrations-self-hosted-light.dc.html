@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Integrations: self-hosted service, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.dg{--dg-surface:var(--raised);--dg-box:var(--bg);--dg-box-line:var(--line);--dg-frame:var(--line-s);--dg-line:var(--line-s);--dg-ink:var(--ink);--dg-muted:var(--muted);--dg-gl:var(--accent);--dg-on-gl:var(--on-accent);--font:'Space Grotesk';--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+.dg .dg-svg{display:block;width:100%;height:auto;font-family:'Space Grotesk',system-ui,sans-serif}
+/* ---------- shapes and labels ---------- */
+.dg .dg-frame{fill:none;stroke:var(--dg-frame);stroke-width:1.25}
+.dg .dg-frame-label{font-size:12px;font-weight:600;fill:var(--dg-muted);letter-spacing:.02em}
+.dg .dg-box{fill:var(--dg-box);stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-box-label{font-size:13px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central}
+.dg .dg-gl{fill:var(--dg-gl)}
+.dg .dg-gl-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);text-anchor:middle;dominant-baseline:central}
+.dg .dg-arrow{fill:none;stroke:var(--dg-line);stroke-width:1.25;marker-end:var(--dg-ah)}
+.dg .dg-arrow.dg-both{marker-start:var(--dg-ah)}
+.dg .dg-link{fill:none;stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-ah{fill:var(--dg-line)}
+.dg .dg-arrow-label{font-size:11px;fill:var(--dg-muted);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--dg-surface);stroke-width:4px;stroke-linejoin:round}
+.dg .dg-mono{font-family:var(--mono)}
+.dg .dg-door{fill:var(--dg-surface);stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-door-label{font-size:11.5px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central;font-family:var(--mono)}
+.dg .dg-card-label{font-size:12.5px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-gl-card-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);dominant-baseline:central}
+.dg .dg-dot{fill:var(--dg-ink)}
+.dg .dg-dot.dg-resp{fill:var(--dg-surface);stroke:var(--dg-ink);stroke-width:1.5}
+.dg .dg-th{font-size:11px;font-weight:600;fill:var(--dg-muted);dominant-baseline:central}
+.dg .dg-td{font-size:12px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-c{text-anchor:middle}
+.dg .dg-fail{font-weight:700}
+.dg .dg-rule{stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-note{font-size:11px;fill:var(--dg-muted)}
+
+/* final frame only: these parts appear only while the animation plays */
+.dg .dg-a-fadeout,.dg .dg-a-travel{opacity:0}
+/* looping animation: plays, holds the final frame 5 s, repeats every 7.6 s */
+.dg{--P:7.6s}
+@keyframes selfhostedlight-0{0%{opacity:0}15.789%{opacity:0;animation-timing-function:ease-out}21.053%{opacity:1}100%{opacity:1}}
+@keyframes selfhostedlight-1{0%{opacity:0}28.947%{opacity:0;animation-timing-function:ease-out}34.211%{opacity:1}100%{opacity:1}}
+@keyframes selfhostedlight-2{0%{transform:translate(0,0);opacity:0}3.947%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}5.132%{opacity:1}10.658%{opacity:1}11.842%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes selfhostedlight-3{0%{transform:translate(0,0);opacity:0}5.921%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}7.105%{opacity:1}12.632%{opacity:1}13.816%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes selfhostedlight-4{0%{transform:translate(0,0);opacity:0}7.895%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}9.079%{opacity:1}14.605%{opacity:1}15.789%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes selfhostedlight-5{0%{transform:translate(0,0);opacity:0}22.368%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}23.553%{opacity:1}29.079%{opacity:1}30.263%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes selfhostedlight-6{0%{transform:translate(0,0);opacity:0}24.342%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}25.526%{opacity:1}31.053%{opacity:1}32.237%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes selfhostedlight-7{0%{transform:translate(0,0);opacity:0}26.316%{transform:translate(0,0);opacity:0;animation-timing-function:ease-in-out}27.500%{opacity:1}33.026%{opacity:1}34.211%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@media (prefers-reduced-motion:reduce){.dg *{animation:none!important}}
+</style>
+</helmet>
+<div class="dg" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--accent:#5B3BE6;--on-accent:#FFFFFF;width:680px;box-sizing:border-box;padding:24px;background:var(--raised);border-radius:12px;font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px">
+<svg class="dg-svg" viewBox="0 0 720 300" role="img" style="--dg-ah:url(#l2-ah)" aria-labelledby="l2-t l2-d">
+          <title id="l2-t">Groundline as a self-hosted service</title>
+          <desc id="l2-d">A Python app, a JavaScript app and a Go app send requests to POST /v1/omissions or POST /v1/commissions on Groundline inside Your AWS account, and get back flagged, score and findings. Groundline calls the Anthropic API with your API key.</desc>
+          <defs><marker id="l2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah" d="M0,1 L9,5 L0,9 z"/></marker></defs>
+      
+          <!-- callers -->
+          <rect class="dg-box" x="16" y="72"  width="110" height="36" rx="8"/>
+          <text class="dg-box-label" x="71" y="90">Python app</text>
+          <rect class="dg-box" x="16" y="132" width="110" height="36" rx="8"/>
+          <text class="dg-box-label" x="71" y="150">JavaScript app</text>
+          <rect class="dg-box" x="16" y="192" width="110" height="36" rx="8"/>
+          <text class="dg-box-label" x="71" y="210">Go app</text>
+      
+          <!-- request / response lines -->
+          <line class="dg-arrow dg-both" x1="127" y1="90"  x2="225" y2="110"/>
+          <line class="dg-arrow dg-both" x1="127" y1="150" x2="225" y2="190"/>
+          <line class="dg-arrow dg-both" x1="127" y1="210" x2="225" y2="190"/>
+      
+          <!-- the account -->
+          <rect class="dg-frame" x="236" y="30" width="294" height="240" rx="12"/>
+          <text class="dg-frame-label" x="252" y="54">Your AWS account</text>
+      
+          <!-- doors on the frame's left edge -->
+          <rect class="dg-door" x="226" y="96"  width="156" height="28" rx="6"/>
+          <text class="dg-door-label" x="304" y="110">POST /v1/omissions</text>
+          <rect class="dg-door" x="226" y="176" width="156" height="28" rx="6"/>
+          <text class="dg-door-label" x="304" y="190">POST /v1/commissions</text>
+      
+          <line class="dg-arrow" x1="382" y1="110" x2="419" y2="134"/>
+          <line class="dg-arrow" x1="382" y1="190" x2="419" y2="166"/>
+      
+          <rect class="dg-gl" x="420" y="110" width="80" height="80" rx="10"/>
+          <text class="dg-gl-label" x="460" y="150">Groundline</text>
+      
+          <g class="dg-a-fadein" style="--d:1.2s;--t:.4s;animation:selfhostedlight-0 var(--P) linear infinite">
+            <line class="dg-arrow" x1="500" y1="150" x2="599" y2="150"/>
+            <text class="dg-arrow-label" x="560" y="139">your API key</text>
+          </g>
+      
+          <rect class="dg-box" x="600" y="122" width="110" height="56" rx="8"/>
+          <text class="dg-box-label" x="655" y="150">Anthropic API</text>
+      
+          <!-- response label -->
+          <g class="dg-a-fadein" style="--d:2.2s;--t:.4s;animation:selfhostedlight-1 var(--P) linear infinite">
+            <text class="dg-arrow-label dg-mono" x="122" y="254">flagged · score · findings</text>
+          </g>
+      
+          <!-- requests: Python → omissions, JavaScript → commissions, Go → commissions -->
+          <circle class="dg-dot dg-a-travel" cx="128" cy="90"  r="4.5" style="--dx:96px;--dy:20px;--d:.3s;animation:selfhostedlight-2 var(--P) linear infinite"/>
+          <circle class="dg-dot dg-a-travel" cx="128" cy="150" r="4.5" style="--dx:96px;--dy:40px;--d:.45s;animation:selfhostedlight-3 var(--P) linear infinite"/>
+          <circle class="dg-dot dg-a-travel" cx="128" cy="210" r="4.5" style="--dx:96px;--dy:-20px;--d:.6s;animation:selfhostedlight-4 var(--P) linear infinite"/>
+          <!-- responses -->
+          <circle class="dg-dot dg-resp dg-a-travel" cx="224" cy="110" r="4.5" style="--dx:-96px;--dy:-20px;--d:1.7s;animation:selfhostedlight-5 var(--P) linear infinite"/>
+          <circle class="dg-dot dg-resp dg-a-travel" cx="224" cy="190" r="4.5" style="--dx:-96px;--dy:-40px;--d:1.85s;animation:selfhostedlight-6 var(--P) linear infinite"/>
+          <circle class="dg-dot dg-resp dg-a-travel" cx="224" cy="190" r="4.5" style="--dx:-96px;--dy:20px;--d:2s;animation:selfhostedlight-7 var(--P) linear infinite"/>
+        </svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">Deployed in your own AWS account, one Groundline serves any app over HTTPS, and the text stays in your account.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":380}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

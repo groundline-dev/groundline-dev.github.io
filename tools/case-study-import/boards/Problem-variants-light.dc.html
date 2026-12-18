@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enumerate-then-check variants, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.gl-tbl table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:22px;color:var(--ink)}
+.gl-tbl th,.gl-tbl td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line)}
+.gl-tbl thead th{font-weight:600;color:var(--muted);font-size:13px}
+.gl-tbl tr:last-child td{border-bottom:0}
+.gl-tbl .who{font-weight:600}
+.gl-tbl .note{display:block;font-size:13px;line-height:20px;color:var(--muted)}
+.gl-tbl .res{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.gl-tbl .badge{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px 0 8px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.gl-tbl .badge svg{width:15px;height:15px}
+.gl-tbl .cov{background:var(--cov-s);color:var(--cov)}
+.gl-tbl .par{background:var(--par-s);color:var(--par)}
+.gl-tbl .mis{background:var(--mis-s);color:var(--mis)}
+</style>
+</helmet>
+<div class="gl-tbl" style="--raised:#FFFFFF;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--cov:#0F7A4D;--cov-s:#E3F4EC;--par:#8A5300;--par-s:#FBF0DC;--mis:#B42318;--mis-s:#FBE6E4;width:680px;box-sizing:border-box;background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:'Space Grotesk',system-ui,sans-serif">
+<table>
+<colgroup><col style="width:164px"><col style="width:118px"><col><col style="width:200px"></colgroup>
+<thead>
+<tr><th>Evaluator</th><th>Breaks the source into</th><th>Checks each one by</th><th>Result for each</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="who">FineSurE</span><span class="note">KAIST, AWS AI Labs</span></td>
+<td>keyfacts</td>
+<td>finding a summary sentence that contains it</td>
+<td><div class="res">
+<span class="badge cov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Present</span>
+<span class="badge mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.6"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>Absent</span>
+</div></td>
+</tr>
+<tr>
+<td><span class="who">DeepEval</span><span class="note">open-source framework</span></td>
+<td>questions</td>
+<td>asking it of the source and of the summary</td>
+<td><div class="res">
+<span class="badge cov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Answers match</span>
+<span class="badge mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.6"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>Answers differ</span>
+</div></td>
+</tr>
+<tr>
+<td><span class="who">Farzi, Dietz and Lewis</span><span class="note">legal depositions</span></td>
+<td>nuggets</td>
+<td>grading how much of it the summary holds</td>
+<td><div class="res">
+<span class="badge cov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Fully present</span>
+<span class="badge par"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>Partially present</span>
+<span class="badge mis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.6"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>Missing</span>
+</div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":364}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

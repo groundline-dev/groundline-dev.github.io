@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Integrations: library, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.dg{--dg-surface:var(--raised);--dg-box:var(--bg);--dg-box-line:var(--line);--dg-frame:var(--line-s);--dg-line:var(--line-s);--dg-ink:var(--ink);--dg-muted:var(--muted);--dg-gl:var(--accent);--dg-on-gl:var(--on-accent);--font:'Space Grotesk';--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+.dg .dg-svg{display:block;width:100%;height:auto;font-family:'Space Grotesk',system-ui,sans-serif}
+/* ---------- shapes and labels ---------- */
+.dg .dg-frame{fill:none;stroke:var(--dg-frame);stroke-width:1.25}
+.dg .dg-frame-label{font-size:12px;font-weight:600;fill:var(--dg-muted);letter-spacing:.02em}
+.dg .dg-box{fill:var(--dg-box);stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-box-label{font-size:13px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central}
+.dg .dg-gl{fill:var(--dg-gl)}
+.dg .dg-gl-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);text-anchor:middle;dominant-baseline:central}
+.dg .dg-arrow{fill:none;stroke:var(--dg-line);stroke-width:1.25;marker-end:var(--dg-ah)}
+.dg .dg-arrow.dg-both{marker-start:var(--dg-ah)}
+.dg .dg-link{fill:none;stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-ah{fill:var(--dg-line)}
+.dg .dg-arrow-label{font-size:11px;fill:var(--dg-muted);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--dg-surface);stroke-width:4px;stroke-linejoin:round}
+.dg .dg-mono{font-family:var(--mono)}
+.dg .dg-door{fill:var(--dg-surface);stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-door-label{font-size:11.5px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central;font-family:var(--mono)}
+.dg .dg-card-label{font-size:12.5px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-gl-card-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);dominant-baseline:central}
+.dg .dg-dot{fill:var(--dg-ink)}
+.dg .dg-dot.dg-resp{fill:var(--dg-surface);stroke:var(--dg-ink);stroke-width:1.5}
+.dg .dg-th{font-size:11px;font-weight:600;fill:var(--dg-muted);dominant-baseline:central}
+.dg .dg-td{font-size:12px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-c{text-anchor:middle}
+.dg .dg-fail{font-weight:700}
+.dg .dg-rule{stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-note{font-size:11px;fill:var(--dg-muted)}
+
+/* final frame only: these parts appear only while the animation plays */
+.dg .dg-a-fadeout,.dg .dg-a-travel{opacity:0}
+/* looping animation: plays, holds the final frame 5 s, repeats every 7.6 s */
+.dg{--P:7.6s}
+@keyframes librarylight-0{0%{opacity:1}3.947%{opacity:1;animation-timing-function:ease-in}7.895%{opacity:0}100%{opacity:0}}
+@keyframes librarylight-1{0%{opacity:0}19.737%{opacity:0;animation-timing-function:ease-out}25.000%{opacity:1}100%{opacity:1}}
+@keyframes librarylight-2{0%{transform:translateX(var(--dx))}5.263%{transform:translateX(var(--dx));animation-timing-function:cubic-bezier(.4,0,.2,1)}14.474%{transform:none}100%{transform:none}}
+@keyframes librarylight-3{0%{transform:translateX(var(--dx))}5.263%{transform:translateX(var(--dx));animation-timing-function:cubic-bezier(.4,0,.2,1)}14.474%{transform:none}100%{transform:none}}
+@keyframes librarylight-4{0%{transform:translateX(var(--dx))}5.263%{transform:translateX(var(--dx));animation-timing-function:cubic-bezier(.4,0,.2,1)}14.474%{transform:none}100%{transform:none}}
+@keyframes librarylight-5{0%{transform:translateY(-140px);opacity:0}13.158%{transform:translateY(-140px);opacity:0;animation-timing-function:cubic-bezier(.3,.8,.3,1.1)}17.105%{opacity:1}21.053%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes librarylight-6{0%{opacity:0}27.632%{opacity:0;animation-timing-function:ease-out}34.211%{opacity:1}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dg *{animation:none!important}}
+</style>
+</helmet>
+<div class="dg" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--accent:#5B3BE6;--on-accent:#FFFFFF;width:680px;box-sizing:border-box;padding:24px;background:var(--raised);border-radius:12px;font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px">
+<svg class="dg-svg" viewBox="0 0 720 300" role="img" style="--dg-ah:url(#l1-ah)" aria-labelledby="l1-t l1-d">
+          <title id="l1-t">Groundline as a Python library</title>
+          <desc id="l1-d">Inside Your app: Record visit, then Write note, then Groundline, then Show clinician. Groundline calls the Anthropic API with your API key.</desc>
+          <defs><marker id="l1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah" d="M0,1 L9,5 L0,9 z"/></marker></defs>
+      
+          <rect class="dg-frame" x="10" y="30" width="540" height="240" rx="12"/>
+          <text class="dg-frame-label" x="26" y="54">Your app</text>
+      
+          <!-- arrows before Groundline is inserted -->
+          <g class="dg-a-fadeout" style="--d:.3s;--t:.3s;animation:librarylight-0 var(--P) linear infinite">
+            <line class="dg-arrow" x1="190" y1="150" x2="239" y2="150"/>
+            <line class="dg-arrow" x1="350" y1="150" x2="399" y2="150"/>
+          </g>
+          <!-- arrows after -->
+          <g class="dg-a-fadein" style="--d:1.5s;--t:.4s;animation:librarylight-1 var(--P) linear infinite">
+            <line class="dg-arrow" x1="140" y1="150" x2="169" y2="150"/>
+            <line class="dg-arrow" x1="280" y1="150" x2="309" y2="150"/>
+            <line class="dg-arrow" x1="390" y1="150" x2="419" y2="150"/>
+          </g>
+      
+          <g class="dg-a-slide" style="--dx:50px;--d:.4s;animation:librarylight-2 var(--P) linear infinite">
+            <rect class="dg-box" x="30" y="122" width="110" height="56" rx="8"/>
+            <text class="dg-box-label" x="85" y="150">Record visit</text>
+          </g>
+          <g class="dg-a-slide" style="--dx:70px;--d:.4s;animation:librarylight-3 var(--P) linear infinite">
+            <rect class="dg-box" x="170" y="122" width="110" height="56" rx="8"/>
+            <text class="dg-box-label" x="225" y="150">Write note</text>
+          </g>
+          <g class="dg-a-slide" style="--dx:-20px;--d:.4s;animation:librarylight-4 var(--P) linear infinite">
+            <rect class="dg-box" x="420" y="122" width="110" height="56" rx="8"/>
+            <text class="dg-box-label" x="475" y="150">Show clinician</text>
+          </g>
+      
+          <g class="dg-a-drop" style="--d:1s;animation:librarylight-5 var(--P) linear infinite">
+            <rect class="dg-gl" x="310" y="110" width="80" height="80" rx="10"/>
+            <text class="dg-gl-label" x="350" y="150">Groundline</text>
+          </g>
+      
+          <g class="dg-a-fadein" style="--d:2.1s;--t:.5s;animation:librarylight-6 var(--P) linear infinite">
+            <path class="dg-arrow" d="M350 110 V92 H655 V121"/>
+            <text class="dg-arrow-label" x="608" y="82">your API key</text>
+          </g>
+      
+          <rect class="dg-box" x="600" y="122" width="110" height="56" rx="8"/>
+          <text class="dg-box-label" x="655" y="150">Anthropic API</text>
+        </svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">The library runs the check inside your own Python app, before the clinician sees the note.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":380}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

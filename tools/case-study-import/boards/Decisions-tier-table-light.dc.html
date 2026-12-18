@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering decisions: traffic by customer tier, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+/* the site's table and figure rules (css/site.css) */
+.fig{margin:40px 0}
+.fig figcaption{font-size:14px;line-height:20px;color:var(--muted);margin-top:12px}
+.tbl{overflow-x:auto;margin:32px 0;border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:22px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+thead th{font-weight:600;color:var(--muted);font-size:13px}
+tr:last-child td{border-bottom:0}
+/* the tier table's own rules (tiers-table.css) */
+/* ---------- Tier table (case study) ----------
+   Builds on .tbl and the site's table styles; colours come from css/tokens.css. */
+.tiers-fig .tbl{margin:0}
+.tiers .num{white-space:nowrap}
+.tiers th,.tiers td{vertical-align:top}
+.tiers thead th{line-height:18px}
+.tiers .num{text-align:right;font-variant-numeric:tabular-nums}
+.tiers thead .u{display:block;font-weight:400;font-size:12px;line-height:16px;margin-top:2px}
+.tiers tbody th{font-weight:600;color:var(--ink);min-width:150px;position:sticky;left:0;z-index:1;background:var(--raised);box-shadow:1px 0 0 var(--line)}
+.tiers thead th:first-child{position:sticky;left:0;z-index:2;background:var(--raised);box-shadow:1px 0 0 var(--line)}
+.tiers .tn{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.tiers .lvl{display:flex;align-items:flex-end;gap:2px;height:14px;margin-bottom:6px}
+.tiers .lvl i{display:block;width:4px;border-radius:1px;background:var(--line)}
+.tiers .lvl i:nth-child(1){height:5px}.tiers .lvl i:nth-child(2){height:8px}.tiers .lvl i:nth-child(3){height:11px}.tiers .lvl i:nth-child(4){height:14px}
+.tiers .lvl i.on{background:var(--ink)}
+.tiers .ex{color:var(--muted);font-size:14px;line-height:20px;min-width:180px}
+.tiers .key{font-weight:700;color:var(--ink);background:var(--bg)}
+.tiers thead .key{color:var(--ink)}
+.tiers .exact{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.tiers:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.tier-board .fig{margin:0}
+.tier-board .tbl{overflow:visible}
+</style>
+</helmet>
+<div class="tier-board" style="--bg:#F4F5FB;--raised:#FFFFFF;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--accent:#5B3BE6;--on-accent:#FFFFFF;--font:'Space Grotesk';display:inline-block;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;color:var(--ink);font:16px/1.6 'Space Grotesk',system-ui,sans-serif">
+<figure class="fig tiers-fig">
+  <div class="tbl tiers" role="region" aria-label="Traffic by customer tier" tabindex="0">
+   <table>
+    <thead>
+     <tr>
+      <th scope="col">Tier</th>
+      <th scope="col">Representative examples</th>
+      <th scope="col" class="num">Headline clinicians</th>
+      <th scope="col" class="num">Work-day active users <span class="u">WDAU</span></th>
+      <th scope="col" class="num">Encounters per month <span class="u">22 workdays</span></th>
+      <th scope="col" class="num">Encounters per workday</th>
+      <th scope="col" class="num">Peak hour rate <span class="u">per hour, 2× the 8-hour average</span></th>
+      <th scope="col" class="num">Peak rate <span class="u">requests / sec</span></th>
+      <th scope="col" class="num key">Mean peak in flight <span class="u">at 40 s per evaluation</span></th>
+     </tr>
+    </thead>
+    <tbody>
+     <tr>
+      <th scope="row"><span class="lvl" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span><span class="tn">Tier 1</span>Seed / early stage</th>
+      <td class="ex">Hippo Scribe, PatientNotes, YC batches</td>
+      <td class="num">100–2,000</td>
+      <td class="num">50–500</td>
+      <td class="num">5,500–66,000</td>
+      <td class="num">250–3,000</td>
+      <td class="num">63–750</td>
+      <td class="num">0.02–0.21</td>
+      <td class="num key">1–8<span class="exact">exact: 0.7–8.3</span></td>
+     </tr>
+     <tr>
+      <th scope="row"><span class="lvl" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="tn">Tier 2</span>Series A / emerging SMB</th>
+      <td class="ex">Twofold Health, Suki (1 EHR), early specialty</td>
+      <td class="num">2,000–20,000</td>
+      <td class="num">500–5,000</td>
+      <td class="num">66,000–550,000</td>
+      <td class="num">3,000–25,000</td>
+      <td class="num">750–6,250</td>
+      <td class="num">0.21–1.74</td>
+      <td class="num key">8–69</td>
+     </tr>
+     <tr>
+      <th scope="row"><span class="lvl" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="tn">Tier 3</span>Mid-market / scaled</th>
+      <td class="ex">Eleos, Freed, Nabla, Sunoh.ai, Scribeberry</td>
+      <td class="num">20,000–100,000</td>
+      <td class="num">5,000–25,000</td>
+      <td class="num">550,000–2.75M</td>
+      <td class="num">25,000–125,000</td>
+      <td class="num">6,250–31,250</td>
+      <td class="num">1.74–8.68</td>
+      <td class="num key">69–347</td>
+     </tr>
+     <tr>
+      <th scope="row"><span class="lvl" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="tn">Tier 4</span>Enterprise / category giant</th>
+      <td class="ex">Dragon Copilot, Abridge, Heidi, Commure</td>
+      <td class="num">100,000+</td>
+      <td class="num">30,000–120,000+</td>
+      <td class="num">3.3M–13.2M+</td>
+      <td class="num">150,000–600,000+</td>
+      <td class="num">37,500–150,000+</td>
+      <td class="num">10.4–41.7+</td>
+      <td class="num key">417–1,667+</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+  <figcaption>Expected traffic by customer tier, from seed-stage scribes to category giants. In-flight counts assume about 40 seconds per evaluation.</figcaption>
+</figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1800,"height":520}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

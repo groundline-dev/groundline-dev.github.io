@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering decisions: Adapter: swapping the eval tool, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+html, body { margin: 0; background: var(--bg); }
+  svg.diagram { display: block; width: 1536px; max-width: 100%; height: auto; font-family: var(--font); background: var(--bg); }
+
+  .b { stroke-width: 1.5; }
+  .b.blue   { fill: var(--blue); stroke: var(--blue-stroke); }
+  .b.gray   { fill: var(--gray); stroke: var(--gray-stroke); }
+  .b.orange { fill: var(--orange); stroke: var(--orange); }
+  .b.dashed { fill: var(--bg); stroke: var(--line); stroke-width: 2; stroke-dasharray: 8 6; }
+  .t    { font-size: 22px; font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .t-on { font-size: 22px; font-weight: 700; fill: var(--on-accent, #ffffff); text-anchor: middle; dominant-baseline: central; }
+  .s    { font-size: 18px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+  .s-on { font-size: 18px; fill: var(--on-accent-muted, #e4deff); text-anchor: middle; dominant-baseline: central; }
+  .mono { font-family: var(--mono); }
+  .bracket { fill: none; stroke: var(--line); stroke-width: 2; }
+  .blabel { font-size: 20px; font-weight: 600; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .unch { font-size: 18px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; opacity: 0; }
+  .adapter { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 10 7; }
+  .alabel { font-size: 18px; font-weight: 600; fill: var(--muted); dominant-baseline: central; }
+  .arrow { stroke: var(--line); stroke-width: 2; marker-start: url(#ah-adapterswapl); marker-end: url(#ah-adapterswapl); }
+  .ah { fill: var(--line); }
+  .dot { fill: var(--fg); stroke: var(--bg); stroke-width: 2.5; opacity: 0; }
+  .pulse { fill: #ffffff; opacity: 0; }
+  .new { opacity: 0; }
+
+  /* first frame = DeepEval row (also the reduced-motion view) */
+  .old   { animation: old   8s linear infinite; }
+  .new   { animation: new   8s linear infinite; }
+  .dot   { animation: dot   8s linear infinite; }
+  .pulse { animation: pulse 8s ease-in-out infinite; }
+  .unch  { animation: unch  8s linear infinite; }
+
+  /* 0–2 s DeepEval path · 2–3.5 s swap · 3.5–5.5 s new path · 5.5–7 s hold · 7–8 s swap back */
+  @keyframes old {
+    0%, 25%   { opacity: 1;   transform: none; }
+    34%       { opacity: .25; transform: translateY(110px); animation-timing-function: ease-in; }
+    38%       { opacity: 0;   transform: translateY(150px); }
+    92%       { opacity: 0;   transform: translateY(150px); animation-timing-function: ease-out; }
+    99%, 100% { opacity: 1;   transform: none; }
+  }
+  @keyframes new {
+    0%, 30%   { opacity: 0; transform: translateY(150px); animation-timing-function: ease-out; }
+    43.75%    { opacity: 1; transform: none; }
+    87.5%     { opacity: 1; transform: none; animation-timing-function: ease-in; }
+    93%, 100% { opacity: 0; transform: translateY(150px); }
+  }
+  @keyframes dot {
+    0%        { opacity: 0; transform: none; }
+    2.5%      { opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+    13.5%     { opacity: 1; transform: translateX(1225px); animation-timing-function: ease-in-out; }
+    23.5%     { opacity: 1; transform: none; }
+    24.5%     { opacity: 0; transform: none; }
+    44.5%     { opacity: 0; transform: none; }
+    45.5%     { opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+    56.5%     { opacity: 1; transform: translateX(1225px); animation-timing-function: ease-in-out; }
+    67.5%     { opacity: 1; transform: none; }
+    68.5%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes pulse {
+    0%, 25%   { opacity: 0; }
+    34%       { opacity: .4; }
+    43.75%, 100% { opacity: 0; }
+  }
+  @keyframes unch {
+    0%, 31%   { opacity: 0; }
+    38%, 87.5% { opacity: 1; }
+    94%, 100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { svg.diagram * { animation: none !important; } }
+body{margin:0;background:transparent}
+.dg-board svg.diagram{display:block;width:100%;max-width:none;height:auto}
+/* this diagram already loops */
+
+</style>
+</helmet>
+<div class="dg-board" style="--bg:#ffffff;--blue:#e1f2fb;--blue-stroke:#1a9bd6;--fg:#14142b;--gray:#f4f5fb;--gray-stroke:#dcdeeb;--line:#7e829e;--muted:#5a5c78;--on-accent:#ffffff;--on-accent-muted:#e4deff;--orange:#5b3be6;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:1584px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;font-family:var(--font);color:var(--fg);display:flex;flex-direction:column;gap:12px">
+<svg class="diagram" viewBox="0 0 1536 560" width="1536" height="560" role="img" aria-labelledby="t d"><defs>
+    <marker id="ah-adapterswapl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="ah" d="M0,1 L9,5 L0,9 z"/>
+    </marker>
+  </defs>
+  <title id="t">Supporting a new eval tool swaps only the eval-tool side of the adapter</title>
+  <desc id="d">One row, left to right: DeepEval (runs the eval), Translator (reads test cases) and Metric (DeepEval's interface), which swap per eval tool; then Courier (calls the SDK), Groundline SDK (groundline-client) and Groundline deployment (your server), which are reused across eval tools. Translator, Metric and Courier sit inside the adapter. To support another eval tool such as Ragas, the first three are replaced by Ragas, a new translator and a new metric, not built yet, while the Courier, SDK and deployment stay unchanged.</desc>
+  <g transform="translate(0 25)">
+  <path class="bracket" d="M40 162 v-12 h662 v12"></path><text class="blabel" x="371" y="122">swaps per eval tool</text>
+  <path class="bracket" d="M738 162 v-12 h762 v12"></path><text class="blabel" x="1119" y="122">reused across eval tools</text>
+  <text class="unch" x="1119" y="186">unchanged</text>
+  <rect class="adapter" x="240" y="203" width="694" height="194" rx="20"></rect><text class="alabel" x="260" y="226">adapter</text>
+  <line class="arrow" x1="223" y1="300" x2="253" y2="300"></line>
+  <line class="arrow" x1="459" y1="300" x2="489" y2="300"></line>
+  <line class="arrow" x1="705" y1="300" x2="735" y2="300"></line>
+  <line class="arrow" x1="921" y1="300" x2="951" y2="300"></line>
+  <line class="arrow" x1="1177" y1="300" x2="1207" y2="300"></line>
+  <g><rect class="b gray" x="738" y="245" width="180" height="110" rx="14"></rect><text class="t" x="828.0" y="285">Courier</text><text class="s" x="828.0" y="319">calls the SDK</text><rect class="pulse" x="738" y="245" width="180" height="110" rx="14"></rect></g>
+  <g><rect class="b gray" x="954" y="245" width="220" height="110" rx="14"></rect><text class="t" x="1064.0" y="285">Groundline SDK</text><text class="s mono" x="1064.0" y="319">groundline-client</text><rect class="pulse" x="954" y="245" width="220" height="110" rx="14"></rect></g>
+  <g><rect class="b orange" x="1210" y="245" width="290" height="110" rx="14"></rect><text class="t-on" x="1355.0" y="285">Groundline deployment</text><text class="s-on" x="1355.0" y="319">your server</text><rect class="pulse" x="1210" y="245" width="290" height="110" rx="14"></rect></g>
+  <g class="old"><rect class="b blue" x="40" y="245" width="180" height="110" rx="14"></rect><text class="t" x="130.0" y="285">DeepEval</text><text class="s" x="130.0" y="319">runs the eval</text></g>
+  <g class="old"><rect class="b blue" x="256" y="245" width="200" height="110" rx="14"></rect><text class="t" x="356.0" y="285">Translator</text><text class="s" x="356.0" y="319">reads test cases</text></g>
+  <g class="old"><rect class="b blue" x="492" y="245" width="210" height="110" rx="14"></rect><text class="t" x="597.0" y="285">Metric</text><text class="s" x="597.0" y="319">DeepEval's interface</text></g>
+  <g class="new"><rect class="b dashed" x="40" y="245" width="180" height="110" rx="14"></rect><text class="t" x="130.0" y="285">Ragas</text><text class="s" x="130.0" y="319">another eval tool</text></g>
+  <g class="new"><rect class="b dashed" x="256" y="245" width="200" height="110" rx="14"></rect><text class="t" x="356.0" y="285">New translator</text><text class="s" x="356.0" y="319">reads Ragas data</text></g>
+  <g class="new"><rect class="b dashed" x="492" y="245" width="210" height="110" rx="14"></rect><text class="t" x="597.0" y="285">New metric</text><text class="s" x="597.0" y="319">Ragas' interface</text></g>
+  <circle class="dot" cx="130" cy="300" r="9"></circle>
+  </g>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1584,"height":608}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

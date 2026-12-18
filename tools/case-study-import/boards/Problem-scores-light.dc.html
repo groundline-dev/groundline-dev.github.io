@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paired scores, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.gl-fig svg text{font-family:'Space Grotesk',system-ui,sans-serif;font-size:14px}
+.gl-fig .grid{stroke:var(--line);stroke-width:1}
+.gl-fig .axis{stroke:var(--line-s);stroke-width:1.5}
+.gl-fig .flip{stroke:var(--line-s);stroke-width:1.5;stroke-dasharray:5 5}
+.gl-fig .lab{fill:var(--ink);font-weight:600}
+.gl-fig .sub{fill:var(--muted);font-size:13px}
+.gl-fig .tick{fill:var(--muted);font-size:13px;text-anchor:middle}
+.gl-fig .val{fill:var(--ink);font-weight:700;text-anchor:end;font-variant-numeric:tabular-nums}
+.gl-fig .title{fill:var(--ink);font-weight:600;text-anchor:middle}
+.gl-fig .other{fill:var(--chart-other)}
+.gl-fig .etc{fill:var(--chart-2);stroke:var(--raised);stroke-width:2}
+</style>
+</helmet>
+<div class="gl-fig" style="--raised:#FFFFFF;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--chart-other:#A3A6BC;--chart-2:#1A9BD6;width:680px;box-sizing:border-box;padding:24px;background:var(--raised);border-radius:12px;font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px">
+<svg viewBox="0 0 632 252" style="width:100%;height:auto;display:block" role="img" aria-label="Paired scores from Composo's study, on a scale from 0.5, a coin flip, to 1, perfect. One-step evaluators score 0.79 to 0.94 on commissions but only 0.50 to 0.63 on omissions. An enumerate-then-check evaluator scores 0.80 on omissions.">
+<g class="grid">
+<line x1="272" y1="0" x2="272" y2="180"/><line x1="344" y1="0" x2="344" y2="180"/><line x1="416" y1="0" x2="416" y2="180"/><line x1="488" y1="0" x2="488" y2="180"/><line x1="560" y1="0" x2="560" y2="180"/>
+</g>
+<line x1="200" y1="0" x2="200" y2="180" class="flip"/>
+<line x1="200" y1="180" x2="560" y2="180" class="axis"/>
+<text x="200" y="200" class="tick">0.5</text><text x="272" y="200" class="tick">0.6</text><text x="344" y="200" class="tick">0.7</text><text x="416" y="200" class="tick">0.8</text><text x="488" y="200" class="tick">0.9</text><text x="560" y="200" class="tick">1.0</text>
+<text x="200" y="217" class="tick">coin flip</text><text x="560" y="217" class="tick">perfect</text>
+<text x="380" y="244" class="title">Paired score</text>
+
+<text x="0" y="27" class="lab">Commissions</text><text x="0" y="45" class="sub">one-step</text>
+<rect x="408.8" y="23" width="108" height="14" rx="7" class="other"><title>Commissions, one-step: 0.79 to 0.94</title></rect>
+<text x="632" y="35" class="val">0.79–0.94</text>
+
+<text x="0" y="87" class="lab">Omissions</text><text x="0" y="105" class="sub">one-step</text>
+<rect x="200" y="83" width="93.6" height="14" rx="7" class="other"><title>Omissions, one-step: 0.50 to 0.63</title></rect>
+<text x="632" y="95" class="val">0.50–0.63</text>
+
+<text x="0" y="147" class="lab">Omissions</text><text x="0" y="165" class="sub">enumerate-then-check</text>
+<circle cx="416" cy="150" r="8" class="etc"><title>Omissions, enumerate-then-check: 0.80</title></circle>
+<text x="632" y="155" class="val">0.80</text>
+</svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">Paired score: the share of pairs in which an evaluator ranks the note with the error below its clean twin, with ties counting half. Each one-step bar spans eight evaluators. Source: Composo, “LLM Judges Verify Presence, Not Absence” (August 2026).</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":372}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

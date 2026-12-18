@@ -23,6 +23,7 @@ Then visit http://localhost:8000.
 | `css/landing.css` | Landing page only, every rule scoped under `#welcome` | Replacing the landing page |
 | `js/site.js` | All behaviour (see below) | Rarely |
 | `css/pipeline.css`, `js/pipeline.js` | Prototype: the step strip and fact card beside the evaluator steps in 5.3 | Changing or removing the prototype |
+| `tools/case-study-import/` | The importer that builds the case study from the Google Doc, and the diagram boards it uses | Importing a new draft, adding a diagram |
 | `assets/` | Logo files and favicon; put images here | Adding images |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are | Never |
 
@@ -53,7 +54,7 @@ To force a theme for everyone, add `data-theme="dark"` or `data-theme="light"` t
 
 ### Write the case study
 
-The case study is written in a Google Doc and imported into the page. The import rewrites everything between `<!-- BEGIN CASE STUDY` and `<!-- END CASE STUDY -->` inside `<article id="cs-content">`, plus the generated block at the end of `css/diagrams.css`, so hand edits in either place are lost at the next import. To change the case study, change the Google Doc.
+The case study is written in a Google Doc and imported into the page. The import rewrites everything between `<!-- BEGIN CASE STUDY` and `<!-- END CASE STUDY -->` inside `<article id="cs-content">`, plus the generated block at the end of `css/diagrams.css`, so hand edits in either place are lost at the next import. To change the case study, change the Google Doc. How to import a draft, place diagrams and add boards is in [`tools/case-study-import/README.md`](tools/case-study-import/README.md).
 
 The import follows these rules. Follow them too if you edit the case study by hand:
 

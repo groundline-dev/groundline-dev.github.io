@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering decisions: A phone line, not a pipe, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+* { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.45; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  figure { margin: 0 0 48px; }
+  figure h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  figcaption code { font-family: var(--mono); font-size: .92em; }
+  svg.diagram { display: block; width: 100%; max-width: 720px; height: auto; font-family: var(--font); }
+  .under { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; max-width: 720px; margin-top: 6px; }
+  figcaption { font-size: 14px; color: var(--muted); }
+  .replay {
+    flex: none; font: 12px var(--font); color: var(--muted); background: transparent;
+    border: 1px solid var(--box-stroke); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+  }
+  .replay:hover { color: var(--fg); border-color: var(--line); }
+  .replay:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
+
+  /* ---------- shared diagram language ---------- */
+  .box { fill: var(--box); stroke: var(--box-stroke); stroke-width: 1; }
+  .box-label { font-size: 13px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .box-title { font-size: 13px; font-weight: 600; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .sub-label { font-size: 11px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+  .step-label { font-size: 12px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; font-family: var(--mono); }
+  .gl { fill: var(--accent); }
+  .gl-label { font-size: 12.5px; font-weight: 600; fill: var(--on-accent); text-anchor: middle; dominant-baseline: central; }
+  .gl-sub { font-size: 11.5px; fill: var(--on-accent-muted); text-anchor: middle; dominant-baseline: central; font-family: var(--mono); }
+  .outline { fill: var(--accent); fill-opacity: .06; stroke: var(--accent); stroke-width: 1.25; }
+  .outline-label { font-size: 12px; font-weight: 600; fill: var(--accent-text); letter-spacing: .02em; }
+  .arrow { fill: none; stroke: var(--line); stroke-width: 1.25; marker-end: url(#ah-phonelinel); }
+  .arrow-label {
+    font-size: 11px; fill: var(--muted); text-anchor: middle; dominant-baseline: central;
+    paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+  }
+  .mono { font-family: var(--mono); }
+  .field { font-size: 12.5px; fill: var(--fg); font-family: var(--mono); dominant-baseline: central; }
+  .gl-field { font-size: 12.5px; fill: var(--on-accent); font-family: var(--mono); dominant-baseline: central; }
+  .rule { stroke: var(--box-stroke); stroke-width: 1; }
+  .gl-rule { stroke: var(--on-accent); stroke-opacity: .45; stroke-width: 1; }
+  .note { font-size: 11px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+  .warn { font-size: 11px; fill: var(--warn); dominant-baseline: central; }
+  .fail-x { font-size: 16px; font-weight: 700; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .dot { fill: var(--fg); }
+  .dot.resp { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  .ah-path { fill: var(--line); }
+
+  /* Animations play from CSS alone; the script only pauses off-screen diagrams and wires Replay. With reduced motion on, the final frame shows. */
+  .a-travel, .a-window { opacity: 0; }
+
+  .a-fadein  { animation: fadeIn   var(--t, .4s) ease-out    var(--d, 0s) both; }
+  .a-travel  { animation: travel   var(--t, .3s) ease-in-out var(--d, 0s) both; }
+  .a-window  { animation: windowIn  var(--t, 1s) linear      var(--d, 0s) both; }
+  .a-hide    { animation: windowOut var(--t, 1s) linear      var(--d, 0s) both; }
+  .a-dimwin  { animation: dimWin    var(--t, 1s) linear      var(--d, 0s) both; }
+  .reset * { animation: none !important; }
+  .paused * { animation-play-state: paused !important; }
+
+  @keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes travel    {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  }
+  @keyframes windowIn  { 0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes windowOut { 0% { opacity: 1; } 8% { opacity: 0; } 92% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes dimWin    { 0% { opacity: 1; } 12% { opacity: .25; } 88% { opacity: .25; } 100% { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) { svg.diagram * { animation: none !important; } }
+body{margin:0;background:transparent}
+.dg-board svg.diagram{display:block;width:100%;max-width:none;height:auto}
+/* looping animation: plays, holds the final frame 5 s, repeats every 9.00 s */
+@keyframes lpphoneline0{0%{opacity:1}34.443%{opacity:1}34.444%{opacity:1}35.244%{opacity:0}43.644%{opacity:0}44.444%{opacity:1}44.445%{opacity:1}100%{opacity:1}}
+@keyframes lpphoneline1{0%{opacity:0}34.443%{opacity:0}34.444%{opacity:0}35.644%{opacity:1}43.244%{opacity:1}44.444%{opacity:0}44.445%{opacity:0}100%{opacity:0}}
+@keyframes lpphoneline2{0%{opacity:1}24.443%{opacity:1}24.444%{opacity:1}26.044%{opacity:0}42.844%{opacity:0}44.444%{opacity:1}44.445%{opacity:1}100%{opacity:1}}
+@keyframes lpphoneline3{0%{opacity:0}24.443%{opacity:0}24.444%{opacity:0}25.644%{opacity:1}33.244%{opacity:1}34.444%{opacity:0}34.445%{opacity:0}100%{opacity:0}}
+@keyframes lpphoneline4{0%{opacity:0}34.443%{opacity:0}34.444%{opacity:0}35.644%{opacity:1}43.244%{opacity:1}44.444%{opacity:0}44.445%{opacity:0}100%{opacity:0}}
+@keyframes lpphoneline5{0%{opacity:1}34.443%{opacity:1}34.444%{opacity:1}35.644%{opacity:0.25}43.244%{opacity:0.25}44.444%{opacity:1}44.445%{opacity:1}100%{opacity:1}}
+@keyframes lpphoneline6{0%{transform:translate(0px);opacity:0}2.221%{transform:translate(0px);opacity:0}2.222%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}2.489%{opacity:1;animation-timing-function:ease-in-out}3.733%{opacity:1;animation-timing-function:ease-in-out}4.000%{transform:translate(0px, 90px);opacity:0;animation-timing-function:ease-in-out}4.001%{transform:translate(0px, 90px);opacity:0}100%{transform:translate(0px, 90px);opacity:0}}
+@keyframes lpphoneline7{0%{transform:translate(0px);opacity:0}3.999%{transform:translate(0px);opacity:0}4.000%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}4.267%{opacity:1;animation-timing-function:ease-in-out}5.511%{opacity:1;animation-timing-function:ease-in-out}5.778%{transform:translate(0px, -90px);opacity:0;animation-timing-function:ease-in-out}5.779%{transform:translate(0px, -90px);opacity:0}100%{transform:translate(0px, -90px);opacity:0}}
+@keyframes lpphoneline8{0%{transform:translate(0px);opacity:0}5.777%{transform:translate(0px);opacity:0}5.778%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}6.011%{opacity:1;animation-timing-function:ease-in-out}7.100%{opacity:1;animation-timing-function:ease-in-out}7.333%{transform:translate(78px);opacity:0;animation-timing-function:ease-in-out}7.334%{transform:translate(78px);opacity:0}100%{transform:translate(78px);opacity:0}}
+@keyframes lpphoneline9{0%{transform:translate(0px);opacity:0}7.332%{transform:translate(0px);opacity:0}7.333%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}7.600%{opacity:1;animation-timing-function:ease-in-out}8.844%{opacity:1;animation-timing-function:ease-in-out}9.111%{transform:translate(0px, 90px);opacity:0;animation-timing-function:ease-in-out}9.112%{transform:translate(0px, 90px);opacity:0}100%{transform:translate(0px, 90px);opacity:0}}
+@keyframes lpphoneline10{0%{transform:translate(0px);opacity:0}9.110%{transform:translate(0px);opacity:0}9.111%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}9.378%{opacity:1;animation-timing-function:ease-in-out}10.622%{opacity:1;animation-timing-function:ease-in-out}10.889%{transform:translate(0px, -90px);opacity:0;animation-timing-function:ease-in-out}10.890%{transform:translate(0px, -90px);opacity:0}100%{transform:translate(0px, -90px);opacity:0}}
+@keyframes lpphoneline11{0%{transform:translate(0px);opacity:0}10.888%{transform:translate(0px);opacity:0}10.889%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}11.122%{opacity:1;animation-timing-function:ease-in-out}12.211%{opacity:1;animation-timing-function:ease-in-out}12.444%{transform:translate(78px);opacity:0;animation-timing-function:ease-in-out}12.445%{transform:translate(78px);opacity:0}100%{transform:translate(78px);opacity:0}}
+@keyframes lpphoneline12{0%{transform:translate(0px);opacity:0}12.443%{transform:translate(0px);opacity:0}12.444%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}12.711%{opacity:1;animation-timing-function:ease-in-out}13.956%{opacity:1;animation-timing-function:ease-in-out}14.222%{transform:translate(0px, 90px);opacity:0;animation-timing-function:ease-in-out}14.223%{transform:translate(0px, 90px);opacity:0}100%{transform:translate(0px, 90px);opacity:0}}
+@keyframes lpphoneline13{0%{transform:translate(0px);opacity:0}14.221%{transform:translate(0px);opacity:0}14.222%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}14.489%{opacity:1;animation-timing-function:ease-in-out}15.733%{opacity:1;animation-timing-function:ease-in-out}16.000%{transform:translate(0px, -90px);opacity:0;animation-timing-function:ease-in-out}16.001%{transform:translate(0px, -90px);opacity:0}100%{transform:translate(0px, -90px);opacity:0}}
+@keyframes lpphoneline14{0%{transform:translate(0px);opacity:0}15.999%{transform:translate(0px);opacity:0}16.000%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}16.233%{opacity:1;animation-timing-function:ease-in-out}17.322%{opacity:1;animation-timing-function:ease-in-out}17.556%{transform:translate(78px);opacity:0;animation-timing-function:ease-in-out}17.557%{transform:translate(78px);opacity:0}100%{transform:translate(78px);opacity:0}}
+@keyframes lpphoneline15{0%{transform:translate(0px);opacity:0}17.555%{transform:translate(0px);opacity:0}17.556%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}17.822%{opacity:1;animation-timing-function:ease-in-out}19.067%{opacity:1;animation-timing-function:ease-in-out}19.333%{transform:translate(0px, 90px);opacity:0;animation-timing-function:ease-in-out}19.334%{transform:translate(0px, 90px);opacity:0}100%{transform:translate(0px, 90px);opacity:0}}
+@keyframes lpphoneline16{0%{transform:translate(0px);opacity:0}19.332%{transform:translate(0px);opacity:0}19.333%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}19.600%{opacity:1;animation-timing-function:ease-in-out}20.844%{opacity:1;animation-timing-function:ease-in-out}21.111%{transform:translate(0px, -90px);opacity:0;animation-timing-function:ease-in-out}21.112%{transform:translate(0px, -90px);opacity:0}100%{transform:translate(0px, -90px);opacity:0}}
+@keyframes lpphoneline17{0%{transform:translate(0px);opacity:0}21.110%{transform:translate(0px);opacity:0}21.111%{transform:translate(0px);opacity:0;animation-timing-function:ease-in-out}21.344%{opacity:1;animation-timing-function:ease-in-out}22.433%{opacity:1;animation-timing-function:ease-in-out}22.667%{transform:translate(78px);opacity:0;animation-timing-function:ease-in-out}22.668%{transform:translate(78px);opacity:0}100%{transform:translate(78px);opacity:0}}
+</style>
+</helmet>
+<div class="dg-board" style="--accent:#5b3be6;--accent-text:#5b3be6;--bg:#ffffff;--box:#f4f5fb;--box-stroke:#dcdeeb;--fg:#14142b;--line:#7e829e;--muted:#5a5c78;--on-accent:#ffffff;--on-accent-muted:#e4deff;--warn:#14142b;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:768px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;font-family:var(--font);color:var(--fg);display:flex;flex-direction:column;gap:12px">
+<svg class="diagram" viewBox="0 0 720 300" role="img" aria-labelledby="t1t t1d"><defs>
+    <marker id="ah-phonelinel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="ah-path" d="M0,1 L9,5 L0,9 z"/>
+    </marker>
+  </defs>
+    <title id="t1t">The model client sits beside the pipeline</title>
+    <desc id="t1d">The Groundline evaluator pipeline runs extract, rank, check, refute, then score &amp; flag, passing parsed output from step to step. Below it, a Model client bar connects to a Model box. Each of the first four steps sends a prompt down to the model client and gets a ModelReply back; score &amp; flag makes no model call. The client can be Groundline's default client, your client with gateway and logging, or a test fake that raises ModelTimeoutError; the pipeline stays the same.</desc>
+
+    <!-- pipeline group -->
+    <rect class="outline" x="10" y="14" width="700" height="110" rx="12"></rect>
+    <text class="outline-label" x="24" y="36">Evaluator pipeline (Groundline)</text>
+    <rect class="box" x="22" y="62" width="62" height="40" rx="8"></rect>
+    <text class="step-label" x="53" y="82">extract</text>
+    <rect class="box" x="165" y="62" width="62" height="40" rx="8"></rect>
+    <text class="step-label" x="196" y="82">rank</text>
+    <rect class="box" x="308" y="62" width="62" height="40" rx="8"></rect>
+    <text class="step-label" x="339" y="82">check</text>
+    <rect class="box" x="451" y="62" width="62" height="40" rx="8"></rect>
+    <text class="step-label" x="482" y="82">refute</text>
+    <rect class="box" x="594" y="62" width="104" height="40" rx="8"></rect>
+    <text class="step-label" x="646" y="82">score &amp; flag</text>
+
+    <line class="arrow" x1="84" y1="82" x2="164" y2="82"></line>
+    <text class="arrow-label" x="124.5" y="70" style="font-size:10px">parsed output</text>
+    <line class="arrow" x1="227" y1="82" x2="307" y2="82"></line>
+    <text class="arrow-label" x="267.5" y="70" style="font-size:10px">parsed output</text>
+    <line class="arrow" x1="370" y1="82" x2="450" y2="82"></line>
+    <text class="arrow-label" x="410.5" y="70" style="font-size:10px">parsed output</text>
+    <line class="arrow" x1="513" y1="82" x2="593" y2="82"></line>
+    <text class="arrow-label" x="553.5" y="70" style="font-size:10px">parsed output</text>
+
+    <!-- calls: first four steps only (score & flag makes none) -->
+    <line class="arrow" x1="45" y1="103" x2="45" y2="195"></line>
+    <g class="a-hide" style="--d: 3.1s; --t: .9s; animation: 9s linear 0s infinite normal none running lpphoneline0;">
+      <line class="arrow" x1="61" y1="195" x2="61" y2="103"></line>
+    </g>
+    <text class="fail-x a-window" x="61" y="150" style="--d: 3.1s; --t: .9s; animation: 9s linear 0s infinite normal none running lpphoneline1;">✕</text>
+    <text class="arrow-label mono" x="39" y="150" style="text-anchor:end">prompt</text>
+    <text class="arrow-label mono" x="69" y="150" style="text-anchor:start">ModelReply</text>
+    <line class="arrow" x1="188" y1="103" x2="188" y2="195"></line>
+    <line class="arrow" x1="204" y1="195" x2="204" y2="103"></line>
+    <line class="arrow" x1="331" y1="103" x2="331" y2="195"></line>
+    <line class="arrow" x1="347" y1="195" x2="347" y2="103"></line>
+    <line class="arrow" x1="474" y1="103" x2="474" y2="195"></line>
+    <line class="arrow" x1="490" y1="195" x2="490" y2="103"></line>
+
+    <!-- model client bar -->
+    <rect class="box" x="22" y="196" width="518" height="48" rx="10"></rect>
+    <text class="box-title" x="281" y="212">Model client</text>
+    <text class="sub-label a-hide" x="281" y="231" style="--d: 2.2s; --t: 1.8s; animation: 9s linear 0s infinite normal none running lpphoneline2;">Groundline's default client</text>
+    <text class="sub-label a-window" x="281" y="231" style="--d: 2.2s; --t: .9s; animation: 9s linear 0s infinite normal none running lpphoneline3;">Your client: gateway + logging</text>
+    <text class="sub-label a-window" x="281" y="231" style="--d: 3.1s; --t: .9s; animation: 9s linear 0s infinite normal none running lpphoneline4;">Test fake: raises <tspan class="mono">ModelTimeoutError</tspan></text>
+
+    <g class="a-dimwin" style="--d: 3.1s; --t: .9s; animation: 9s linear 0s infinite normal none running lpphoneline5;">
+      <line class="arrow" x1="540" y1="220" x2="599" y2="220"></line>
+      <rect class="box" x="600" y="192" width="110" height="56" rx="8"></rect>
+      <text class="box-label" x="655" y="220">Model</text>
+    </g>
+
+    <!-- moving dots: down / up at each model step, then along the row -->
+    <circle class="dot a-travel" cx="45" cy="104" r="4" style="--dx: 0px; --dy: 90px; --d: 0.20s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline6;"></circle>
+    <circle class="dot resp a-travel" cx="61" cy="194" r="4" style="--dx: 0px; --dy: -90px; --d: 0.36s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline7;"></circle>
+    <circle class="dot a-travel" cx="85" cy="82" r="4" style="--dx: 78px; --dy: 0px; --d: 0.52s; --t: .14s; animation: 9s linear 0s infinite normal none running lpphoneline8;"></circle>
+    <circle class="dot a-travel" cx="188" cy="104" r="4" style="--dx: 0px; --dy: 90px; --d: 0.66s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline9;"></circle>
+    <circle class="dot resp a-travel" cx="204" cy="194" r="4" style="--dx: 0px; --dy: -90px; --d: 0.82s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline10;"></circle>
+    <circle class="dot a-travel" cx="228" cy="82" r="4" style="--dx: 78px; --dy: 0px; --d: 0.98s; --t: .14s; animation: 9s linear 0s infinite normal none running lpphoneline11;"></circle>
+    <circle class="dot a-travel" cx="331" cy="104" r="4" style="--dx: 0px; --dy: 90px; --d: 1.12s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline12;"></circle>
+    <circle class="dot resp a-travel" cx="347" cy="194" r="4" style="--dx: 0px; --dy: -90px; --d: 1.28s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline13;"></circle>
+    <circle class="dot a-travel" cx="371" cy="82" r="4" style="--dx: 78px; --dy: 0px; --d: 1.44s; --t: .14s; animation: 9s linear 0s infinite normal none running lpphoneline14;"></circle>
+    <circle class="dot a-travel" cx="474" cy="104" r="4" style="--dx: 0px; --dy: 90px; --d: 1.58s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline15;"></circle>
+    <circle class="dot resp a-travel" cx="490" cy="194" r="4" style="--dx: 0px; --dy: -90px; --d: 1.74s; --t: .16s; animation: 9s linear 0s infinite normal none running lpphoneline16;"></circle>
+    <circle class="dot a-travel" cx="514" cy="82" r="4" style="--dx: 78px; --dy: 0px; --d: 1.90s; --t: .14s; animation: 9s linear 0s infinite normal none running lpphoneline17;"></circle>
+  </svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">Each step asks its own question through the model client, and the pipeline passes results between steps. Swapping the client changes how questions reach a model, not the pipeline.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":768,"height":400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

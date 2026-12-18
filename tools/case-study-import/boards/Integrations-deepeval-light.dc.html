@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Integrations: deepeval metrics, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.dg{--dg-surface:var(--raised);--dg-box:var(--bg);--dg-box-line:var(--line);--dg-frame:var(--line-s);--dg-line:var(--line-s);--dg-ink:var(--ink);--dg-muted:var(--muted);--dg-gl:var(--accent);--dg-on-gl:var(--on-accent);--font:'Space Grotesk';--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+.dg .dg-svg{display:block;width:100%;height:auto;font-family:'Space Grotesk',system-ui,sans-serif}
+/* ---------- shapes and labels ---------- */
+.dg .dg-frame{fill:none;stroke:var(--dg-frame);stroke-width:1.25}
+.dg .dg-frame-label{font-size:12px;font-weight:600;fill:var(--dg-muted);letter-spacing:.02em}
+.dg .dg-box{fill:var(--dg-box);stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-box-label{font-size:13px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central}
+.dg .dg-gl{fill:var(--dg-gl)}
+.dg .dg-gl-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);text-anchor:middle;dominant-baseline:central}
+.dg .dg-arrow{fill:none;stroke:var(--dg-line);stroke-width:1.25;marker-end:var(--dg-ah)}
+.dg .dg-arrow.dg-both{marker-start:var(--dg-ah)}
+.dg .dg-link{fill:none;stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-ah{fill:var(--dg-line)}
+.dg .dg-arrow-label{font-size:11px;fill:var(--dg-muted);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--dg-surface);stroke-width:4px;stroke-linejoin:round}
+.dg .dg-mono{font-family:var(--mono)}
+.dg .dg-door{fill:var(--dg-surface);stroke:var(--dg-line);stroke-width:1.25}
+.dg .dg-door-label{font-size:11.5px;fill:var(--dg-ink);text-anchor:middle;dominant-baseline:central;font-family:var(--mono)}
+.dg .dg-card-label{font-size:12.5px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-gl-card-label{font-size:12.5px;font-weight:600;fill:var(--dg-on-gl);dominant-baseline:central}
+.dg .dg-dot{fill:var(--dg-ink)}
+.dg .dg-dot.dg-resp{fill:var(--dg-surface);stroke:var(--dg-ink);stroke-width:1.5}
+.dg .dg-th{font-size:11px;font-weight:600;fill:var(--dg-muted);dominant-baseline:central}
+.dg .dg-td{font-size:12px;fill:var(--dg-ink);dominant-baseline:central}
+.dg .dg-c{text-anchor:middle}
+.dg .dg-fail{font-weight:700}
+.dg .dg-rule{stroke:var(--dg-box-line);stroke-width:1}
+.dg .dg-note{font-size:11px;fill:var(--dg-muted)}
+
+/* final frame only: these parts appear only while the animation plays */
+.dg .dg-a-fadeout,.dg .dg-a-travel{opacity:0}
+/* looping animation: plays, holds the final frame 5 s, repeats every 8 s */
+.dg{--P:8.0s}
+@keyframes deepevallight-0{0%{transform:translateX(var(--dx));opacity:0}5.000%{transform:translateX(var(--dx));opacity:0;animation-timing-function:cubic-bezier(.2,.7,.2,1)}12.500%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes deepevallight-1{0%{transform:translateX(var(--dx));opacity:0}8.750%{transform:translateX(var(--dx));opacity:0;animation-timing-function:cubic-bezier(.2,.7,.2,1)}16.250%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes deepevallight-2{0%{opacity:0}17.500%{opacity:0;animation-timing-function:ease-out}22.500%{opacity:1}100%{opacity:1}}
+@keyframes deepevallight-3{0%{opacity:0}18.750%{opacity:0;animation-timing-function:ease-out}23.750%{opacity:1}100%{opacity:1}}
+@keyframes deepevallight-4{0%{opacity:0}23.750%{opacity:0;animation-timing-function:ease-out}28.750%{opacity:1}100%{opacity:1}}
+@keyframes deepevallight-5{0%{opacity:0}28.750%{opacity:0;animation-timing-function:ease-out}35.000%{opacity:1}100%{opacity:1}}
+@keyframes deepevallight-6{0%{opacity:0}32.500%{opacity:0;animation-timing-function:ease-out}37.500%{opacity:1}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dg *{animation:none!important}}
+</style>
+</helmet>
+<div class="dg" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--accent:#5B3BE6;--on-accent:#FFFFFF;width:680px;box-sizing:border-box;padding:24px;background:var(--raised);border-radius:12px;font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px">
+<svg class="dg-svg" viewBox="0 0 720 300" role="img" style="--dg-ah:url(#l3-ah)" aria-labelledby="l3-t l3-d">
+          <title id="l3-t">Groundline as DeepEval metrics</title>
+          <desc id="l3-d">The DeepEval metrics stack holds Summarization, Faithfulness and Hallucination, plus Groundline Omission and Groundline Commission, which call your Groundline service, which calls the Anthropic API. In the report, Faithfulness passes at 0.67 while Groundline Commission fails at 0.17, for a summary that says 800 mg where the transcript says 600 mg.</desc>
+          <defs><marker id="l3-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-ah" d="M0,1 L9,5 L0,9 z"/></marker></defs>
+      
+          <rect class="dg-frame" x="10" y="30" width="190" height="232" rx="12"/>
+          <text class="dg-frame-label" x="24" y="52">DeepEval metrics</text>
+      
+          <rect class="dg-box" x="22" y="66"  width="166" height="30" rx="6"/>
+          <text class="dg-card-label" x="34" y="81">Summarization</text>
+          <rect class="dg-box" x="22" y="104" width="166" height="30" rx="6"/>
+          <text class="dg-card-label" x="34" y="119">Faithfulness</text>
+          <rect class="dg-box" x="22" y="142" width="166" height="30" rx="6"/>
+          <text class="dg-card-label" x="34" y="157">Hallucination</text>
+      
+          <g class="dg-a-slidein" style="--dx:140px;--d:.4s;animation:deepevallight-0 var(--P) linear infinite">
+            <rect class="dg-gl" x="22" y="180" width="166" height="30" rx="6"/>
+            <text class="dg-gl-card-label" x="34" y="195">Groundline Omission</text>
+          </g>
+          <g class="dg-a-slidein" style="--dx:140px;--d:.7s;animation:deepevallight-1 var(--P) linear infinite">
+            <rect class="dg-gl" x="22" y="218" width="166" height="30" rx="6"/>
+            <text class="dg-gl-card-label" x="34" y="233">Groundline Commission</text>
+          </g>
+      
+          <!-- line from the two Groundline cards to the service -->
+          <g class="dg-a-fadein" style="--d:1.4s;--t:.4s;animation:deepevallight-2 var(--P) linear infinite">
+            <path class="dg-link" d="M188 195 H212 M188 233 H212 M212 195 V233"/>
+            <line class="dg-arrow" x1="212" y1="214" x2="429" y2="214"/>
+            <text class="dg-arrow-label" x="320" y="203">your Groundline service</text>
+          </g>
+      
+          <g class="dg-a-fadein" style="--d:1.5s;--t:.4s;animation:deepevallight-3 var(--P) linear infinite">
+            <rect class="dg-gl" x="430" y="174" width="80" height="80" rx="10"/>
+            <text class="dg-gl-label" x="470" y="214">Groundline</text>
+          </g>
+      
+          <g class="dg-a-fadein" style="--d:1.9s;--t:.4s;animation:deepevallight-4 var(--P) linear infinite">
+            <path class="dg-arrow" d="M510 214 H655 V179"/>
+            <text class="dg-arrow-label" x="582" y="228">your API key</text>
+          </g>
+      
+          <rect class="dg-box" x="600" y="122" width="110" height="56" rx="8"/>
+          <text class="dg-box-label" x="655" y="150">Anthropic API</text>
+      
+          <!-- report table -->
+          <g class="dg-a-fadein" style="--d:2.3s;--t:.5s;animation:deepevallight-5 var(--P) linear infinite">
+            <rect x="225" y="50" width="320" height="78" rx="6" fill="var(--dg-surface)" stroke="var(--dg-box-line)"/>
+            <path d="M226 51 H544 V76 H226 Z" fill="var(--dg-box)"/>
+            <line class="dg-rule" x1="225" y1="76"  x2="545" y2="76"/>
+            <line class="dg-rule" x1="225" y1="102" x2="545" y2="102"/>
+            <text class="dg-th" x="236" y="63">Metric</text>
+            <text class="dg-th dg-c" x="400" y="63">Score</text>
+            <text class="dg-th dg-c" x="460" y="63">Threshold</text>
+            <text class="dg-th dg-c" x="520" y="63">Status</text>
+      
+            <text class="dg-td" x="236" y="89">Faithfulness</text>
+            <text class="dg-td dg-c" x="400" y="89">0.67</text>
+            <text class="dg-td dg-c" x="460" y="89">0.50</text>
+            <text class="dg-td dg-c" x="520" y="89">PASS</text>
+      
+            <text class="dg-td" x="236" y="115">Groundline Commission</text>
+            <text class="dg-td dg-c" x="400" y="115">0.17</text>
+            <text class="dg-td dg-c" x="460" y="115">0.50</text>
+            <text class="dg-td dg-c dg-fail" x="520" y="115">FAIL</text>
+          </g>
+          <g class="dg-a-fadein" style="--d:2.6s;--t:.4s;animation:deepevallight-6 var(--P) linear infinite">
+            <text class="dg-note" x="225" y="146">Summary: 800 mg. Transcript: 600 mg.</text>
+          </g>
+        </svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">Groundline’s checks appear as metrics beside DeepEval’s own, and catch a dose error that Faithfulness passes.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":380}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
