@@ -77,6 +77,16 @@ Replace everything between `<!-- BEGIN LANDING PAGE -->` and `<!-- END LANDING P
 
 Inside a `.photo` box, replace the initial with `<img src="assets/team/name.jpg" alt="">`.
 
+## Committing
+
+The `commit-msg` hook in `.githooks/` adds a `Co-authored-by` line for every other team member. Turn it on once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+The hook recognizes you by `git config user.email`, so check that it matches your email in [.githooks/commit-msg](.githooks/commit-msg).
+
 ## Deploying
 
 Push to `main`. GitHub Pages serves the repo root at https://groundline-dev.github.io (Settings → Pages → Deploy from a branch → `main` / root).

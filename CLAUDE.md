@@ -2,6 +2,7 @@
 
 This repo is a static GitHub Pages site with no build step. Read README.md for the file layout.
 The page's behaviour (sidebar outline, dropping line, nav underline, logo handoff, mobile drawer and progress line) lives in `js/site.js`. It depends on the ids, classes and data attributes listed below. Keep them intact.
+Don't add `Co-authored-by` lines yourself; the `.githooks/commit-msg` hook adds the team's.
 
 ## Porting a landing page into this site
 
