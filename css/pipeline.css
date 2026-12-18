@@ -1,0 +1,101 @@
+/* =====================================================================
+   Research pipeline visuals (prototype), built by js/pipeline.js.
+   Every rule is scoped under #cs-content so it outranks the case study's
+   own text rules; the script wraps .pl-zone around the evaluator step
+   text in 5.3. Model-call steps are filled, plain-code steps are
+   outlined, both in --accent.
+   ===================================================================== */
+
+/* ---------- controls ---------- */
+#cs-content :where(.pl-controls,.pl-dock) :where(p,ol,ul,li){margin:0;padding:0;font-size:inherit;line-height:inherit}
+#cs-content .pl-controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 12px;font-size:13px;line-height:20px;color:var(--muted)}
+#cs-content .pl-key{display:inline-flex;align-items:center;gap:6px;margin-right:4px}
+#cs-content .pl-key i{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid var(--accent)}
+#cs-content .pl-key i.m{background:var(--accent)}
+#cs-content .pl-key i.c{margin-left:8px}
+#cs-content .pl-sw{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 4px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 13px var(--font),system-ui,sans-serif;cursor:pointer}
+#cs-content .pl-sw-track{position:relative;width:28px;height:16px;border-radius:99px;background:var(--line-s);transition:background .2s}
+#cs-content .pl-sw-track::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--bg);transition:transform .2s}
+#cs-content .pl-sw[aria-pressed=true] .pl-sw-track{background:var(--accent)}
+#cs-content .pl-sw[aria-pressed=true] .pl-sw-track::after{transform:translateX(12px)}
+#cs-content .pl-sw:focus-visible,#cs-content .pl-strip a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- the sticky dock that holds the strip (and the fact line below 1440px) ---------- */
+#cs-content .pl-dock{position:sticky;top:var(--hh);z-index:5;margin:0 0 16px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+#cs-content .pl-zone[data-strip=off][data-fact=off] .pl-dock{display:none}
+#cs-content .pl-zone[data-strip=off] .pl-strip,#cs-content .pl-zone[data-fact=off] .pl-fact{display:none}
+#cs-content .pl-zone h5{scroll-margin-top:calc(var(--pl-dock-h,0px) + 16px)}
+#cs-content .pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- B: step strip ---------- */
+#cs-content .pl-strip{display:flex;gap:8px;align-items:flex-start}
+#cs-content .pl-strip ol{position:relative;flex:1;display:flex;gap:6px;margin:0;padding:0;list-style:none}
+#cs-content .pl-strip ol::before{content:"";position:absolute;left:16px;right:16px;top:16px;height:1px;background:var(--line-s)}
+#cs-content .pl-strip li{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0}
+#cs-content .pl-strip a{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;height:32px;padding:0 8px;border:1.5px solid var(--accent);border-radius:99px;font-size:14px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:opacity .25s,box-shadow .25s}
+#cs-content .pl-strip li[data-kind=model] a{background:var(--accent);color:var(--on-accent)}
+#cs-content .pl-strip li[data-kind=code] a{background:var(--bg);color:var(--accent)}
+#cs-content .pl-strip a svg{display:none;width:14px;height:14px;flex:none}
+#cs-content .pl-n{font-variant-numeric:tabular-nums}
+#cs-content .pl-strip li[data-state=done] .pl-n{display:none}
+#cs-content .pl-strip li[data-state=done] a svg{display:block}
+#cs-content .pl-strip li[data-state=todo] a{border-color:color-mix(in srgb,var(--accent) 40%,var(--bg));color:color-mix(in srgb,var(--accent) 65%,var(--bg))}
+#cs-content .pl-strip li[data-state=todo][data-kind=model] a{background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+#cs-content .pl-strip li[data-state=todo] a:hover{border-color:var(--accent);color:var(--accent)}
+#cs-content .pl-strip li[data-state=current] a{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+/* Composo lane under the strip */
+#cs-content .pl-cmp,#cs-content .pl-lane{display:none;font-size:12px;line-height:16px;color:var(--muted)}
+#cs-content .pl-zone[data-composo=on] .pl-cmp{display:block}
+#cs-content .pl-lane{flex:none;order:-1;padding-top:36px}
+#cs-content .pl-zone[data-composo=on] .pl-lane{display:block}
+#cs-content .pl-strip li[data-kind=model]:nth-child(2) .pl-cmp,#cs-content .pl-strip li:last-child .pl-cmp{color:var(--ink);font-weight:600}
+
+/* ---------- C: follow one fact (a line in the dock, below 1440px) ---------- */
+#cs-content .pl-fact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:13px;line-height:20px}
+#cs-content .pl-zone[data-strip=off] .pl-fact{margin-top:0}
+#cs-content .pl-fact p{margin:0}
+#cs-content .pl-fact-k,#cs-content .pl-fact-q,#cs-content .pl-fact-step{display:none}
+#cs-content .pl-fact-t{font-weight:600}
+#cs-content .pl-tags{display:contents;list-style:none}
+#cs-content .pl-tag{display:none;align-items:center;gap:4px;height:22px;margin:0;padding:0 8px;border:1px solid var(--line-s);border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}
+#cs-content .pl-tag.on{display:inline-flex;transition:opacity .3s,transform .3s}
+@starting-style{#cs-content .pl-tag.on{opacity:0;transform:translateY(4px)}}
+#cs-content .pl-tag svg{width:13px;height:13px}
+#cs-content .pl-tag small{display:none;font-size:11px;font-weight:500;opacity:.85}
+#cs-content .pl-sev{background:var(--raised)}
+#cs-content .pl-mis{background:var(--mis-s);color:var(--mis);border-color:transparent}
+#cs-content .pl-flag{background:var(--accent);color:var(--on-accent);border-color:transparent}
+/* in the docked line, "Extracted" gives way once a later tag appears */
+@media (max-width:1439px){#cs-content .pl-tag.on:first-child:has(+ .pl-tag.on){display:none}}
+#cs-content .pl-cmp-note{display:none;flex-basis:100%;font-size:12px;line-height:16px;color:var(--muted)}
+#cs-content .pl-zone[data-composo=on]:not([data-step="-1"]) .pl-cmp-note{display:block}
+
+/* phones: numbered dots, only the current step keeps its label; only the newest tag shows */
+@media (max-width:639px){
+  #cs-content .pl-strip a{width:32px;padding:0}
+  #cs-content .pl-strip .pl-l{display:none}
+  #cs-content .pl-strip li{flex:0 0 32px}
+  #cs-content .pl-strip li[data-state=current]{flex:1 1 auto}
+  #cs-content .pl-strip li[data-state=current] a{width:100%;padding:0 10px}
+  #cs-content .pl-strip li[data-state=current] .pl-l{display:inline}
+  #cs-content .pl-strip ol{justify-content:space-between}
+  #cs-content .pl-zone[data-composo=on] .pl-cmp,#cs-content .pl-zone[data-composo=on] .pl-lane{display:none}
+  #cs-content .pl-tag.on:not(:has(+ .pl-tag.on)){display:inline-flex}
+  #cs-content .pl-tag.on:has(+ .pl-tag.on){display:none}
+}
+
+/* ---------- C: follow one fact (a card in the right margin, 1440px and up) ---------- */
+@media (min-width:1440px){
+  #cs-content .pl-zone[data-strip=off] .pl-dock{padding:0;border:0;margin:0}
+  #cs-content .pl-fact{position:fixed;top:calc(var(--hh) + 96px);right:20px;width:176px;margin:0;padding:14px;display:flex;flex-direction:column;align-items:stretch;gap:4px;
+    background:var(--raised);border:1px solid var(--line);border-radius:12px;opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .3s,transform .3s,visibility .3s}
+  #cs-content .pl-zone.inview .pl-fact{opacity:1;visibility:visible;transform:none}
+  #cs-content .pl-fact-k{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+  #cs-content .pl-fact-t{font-size:15px;line-height:22px}
+  #cs-content .pl-fact-q{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+  #cs-content .pl-fact-step{display:block;margin-top:8px !important;font-size:12px;line-height:16px;font-weight:600;color:var(--ink)}
+  #cs-content .pl-tags{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 0;padding:0}
+  #cs-content .pl-tag small{display:inline}
+  #cs-content .pl-tag{flex-wrap:wrap;height:auto;min-height:22px;padding:2px 8px;border-radius:8px;white-space:normal}
+  #cs-content .pl-cmp-note{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+}
