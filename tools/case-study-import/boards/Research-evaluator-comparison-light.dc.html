@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research: Evaluator comparison, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+figure{margin:0}
+svg.dgm{display:block;width:100%;height:auto;font-family:var(--font);background:var(--bg)}
+figcaption{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted);max-width:1100px}
+/* shared shapes */
+.t{font-size:16px;fill:var(--ink)}
+.tm{font-size:16px;fill:var(--muted)}
+.tb{font-weight:600}
+.mid{text-anchor:middle;dominant-baseline:central}
+.card{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.panel-gl{fill:var(--gl-tint);stroke:var(--gl-tint-line);stroke-width:1.5}
+.panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.box{fill:var(--surface);stroke:var(--line-s);stroke-width:1.5}
+.gl-fill{fill:var(--gl)}
+.gl-line{fill:var(--bg);stroke:var(--gl);stroke-width:2.5}
+.o-fill{fill:var(--other)}
+.plain{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.pill{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.bar{fill:var(--line)}
+.arr{fill:none;stroke:var(--line-s);stroke-width:1.75}
+.ah{fill:var(--line-s)}
+.ok-s{fill:var(--ok-s);stroke:var(--ok);stroke-width:1.25}
+.bad-s{fill:var(--bad-s);stroke:var(--bad);stroke-width:1.25}
+/* text in boxes (HTML inside SVG so it wraps) */
+.fo{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;font:16px/22px var(--font);color:var(--ink)}
+.fo.top{justify-content:flex-start}
+.fo b{font-weight:600}
+.fo .m{color:var(--muted)}
+.fo .c{text-align:center;align-items:center}
+.on-gl{color:var(--on-gl)}
+.on-gl .m{color:var(--on-gl);opacity:.85}
+.on-o{color:var(--on-other)}
+.on-o .m{color:var(--on-other);opacity:.85}
+.em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--gl)}
+.on-gl .em{text-decoration-color:var(--gl-emph)}
+.mono{font-family:var(--mono)}
+.illus{font-size:16px;fill:var(--muted);font-style:italic}
+.rb svg.dgm{width:100%}
+.rb .cap{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted)}
+
+</style>
+</helmet>
+<div class="rb" style="--bg:#FFFFFF;--surface:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E; --gl:#5B3BE6;--on-gl:#FFFFFF;--gl-tint:#F3F0FF;--gl-tint-line:#CFC4FF;--gl-emph:#CFC4FF; --other:#5A5C78;--on-other:#FFFFFF;--bar:#A3A6BC; --ok:#0F7A4D;--ok-s:#E3F4EC;--bad:#B42318;--bad-s:#FBE6E4;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:1248px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;color:var(--ink);font:16px/1.5 var(--font)">
+<svg class="dgm" viewBox="0 0 1200 1100" role="img" aria-labelledby="cmp-t-evaluatorcomparisonl cmp-d-evaluatorcomparisonl"><title id="cmp-t-evaluatorcomparisonl">Groundline versus Composo: two omission-detection pipelines</title><desc id="cmp-d-evaluatorcomparisonl">Two columns with the same five steps. Groundline (all-Opus), four model calls, every call Claude Opus 5.5: transcript; Step 1 Extract, broad note-level facts; Step 2 Rank, grade severity and keep every fact; the clinical note joins at Step 3 Check, all facts in one call with quotes and confidence; Step 4 Refute, re-check absent and partial facts, can only clear; Step 5 Score &amp; Flag, plain code, highest confidence among missing critical facts; if the score is at least 0.90 the note is flagged, otherwise it passes. Composo research pipeline (B3), four model calls across Claude and GPT models: transcript; Step 1 Extract, atomic facts, Claude Opus 5; Step 2 Audit, drop weak facts and grade the rest, GPT-5.5; the clinical note joins at Step 3 Check, all facts in one call, GPT-5.4; Step 4 Refute, re-check absent facts, GPT-5.5; Step 5 Score &amp; Flag, plain code, weighted share of all facts missing; past the threshold the note is flagged, otherwise it passes.</desc><defs><marker id="cmp-ah-evaluatorcomparisonl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L9,5 L0,9 z"/></marker></defs><rect class="gl-fill" x="40" y="24" width="22" height="22" rx="4"/><rect class="o-fill" x="66" y="24" width="22" height="22" rx="4"/><text class="t" x="98" y="41">Model call</text><rect class="plain" x="230" y="24" width="22" height="22" rx="4"/><text class="t" x="262" y="41">Input, or plain code with no model</text><rect class="panel-gl" x="30" y="80" width="560" height="1000" rx="16"/><foreignObject x="54" y="96" width="512" height="64"><div xmlns="http://www.w3.org/1999/xhtml" class="fo top"><b style="font-size:22px;line-height:30px">Groundline (all-Opus)</b><span class="m">Four model calls. Every call is Claude Opus 5.5.</span></div></foreignObject><rect class="pill" x="195.0" y="180" width="150" height="36" rx="18"/><text class="t mid" x="270" y="198">Transcript</text><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M270 216 V239"/><rect class="gl-fill" x="70" y="240" width="400" height="96" rx="10"/><foreignObject x="90" y="240" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-gl"><b>Step 1: Extract</b><span><span class="em">broad</span>, note-level facts</span></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M270 336 V359"/><rect class="gl-fill" x="70" y="360" width="400" height="120" rx="10"/><foreignObject x="90" y="360" width="360" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-gl"><b>Step 2: Rank</b><span>grade severity, <span class="em">keep every fact</span></span></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M270 480 V589"/><rect class="gl-fill" x="70" y="590" width="400" height="96" rx="10"/><foreignObject x="90" y="590" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-gl"><b>Step 3: Check</b><span>all facts in one call, with <span class="em">quotes and confidence</span></span></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M270 686 V715"/><rect class="gl-fill" x="70" y="716" width="400" height="96" rx="10"/><foreignObject x="90" y="716" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-gl"><b>Step 4: Refute</b><span>re-check <span class="em">absent and partial</span> facts; <span class="em">can only clear</span></span></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M270 812 V841"/><rect class="plain" x="70" y="842" width="400" height="96" rx="10"/><foreignObject x="90" y="842" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b>Step 5: Score &amp; Flag</b><span class="em">highest confidence among missing critical facts</span></div></foreignObject><rect class="pill" x="455.0" y="520" width="130" height="36" rx="18"/><text class="t mid" x="520" y="538">Clinical note</text><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M520 556 V620 H471"/><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M270 938 V951"/><path class="plain" d="M270 952 L400 994 L270 1036 L140 994 Z"/><text class="t mid" x="270" y="994">Score ≥ 0.90?</text><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M140 994 H110 V1027"/><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M400 994 H430 V1027"/><text class="tm" x="120" y="984" style="text-anchor:end">yes</text><text class="tm" x="420" y="984">no</text><rect class="pill" x="50.0" y="1028" width="120" height="36" rx="18"/><text class="t mid" x="110" y="1046">Flag note</text><rect class="pill" x="385.0" y="1028" width="90" height="36" rx="18"/><text class="t mid" x="430" y="1046">Pass</text><rect class="panel" x="610" y="80" width="560" height="1000" rx="16"/><foreignObject x="634" y="96" width="512" height="64"><div xmlns="http://www.w3.org/1999/xhtml" class="fo top"><b style="font-size:22px;line-height:30px">Composo research pipeline (B3)</b><span class="m">Four model calls, across Claude and GPT models.</span></div></foreignObject><rect class="pill" x="775.0" y="180" width="150" height="36" rx="18"/><text class="t mid" x="850" y="198">Transcript</text><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M850 216 V239"/><rect class="o-fill" x="650" y="240" width="400" height="96" rx="10"/><foreignObject x="670" y="240" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-o"><b>Step 1: Extract</b><span>atomic facts</span><i class="m">Claude Opus 5</i></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M850 336 V359"/><rect class="o-fill" x="650" y="360" width="400" height="120" rx="10"/><foreignObject x="670" y="360" width="360" height="120"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-o"><b>Step 2: Audit</b><span>drop weak facts, grade the rest</span><i class="m">GPT-5.5</i></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M850 480 V589"/><rect class="o-fill" x="650" y="590" width="400" height="96" rx="10"/><foreignObject x="670" y="590" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-o"><b>Step 3: Check</b><span>all facts in one call</span><i class="m">GPT-5.4</i></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M850 686 V715"/><rect class="o-fill" x="650" y="716" width="400" height="96" rx="10"/><foreignObject x="670" y="716" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo on-o"><b>Step 4: Refute</b><span>re-check absent facts</span><i class="m">GPT-5.5</i></div></foreignObject><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M850 812 V841"/><rect class="plain" x="650" y="842" width="400" height="96" rx="10"/><foreignObject x="670" y="842" width="360" height="96"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b>Step 5: Score &amp; Flag</b><span>weighted share of all facts missing</span></div></foreignObject><rect class="pill" x="1035.0" y="520" width="130" height="36" rx="18"/><text class="t mid" x="1100" y="538">Clinical note</text><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M1100 556 V620 H1051"/><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M850 938 V951"/><path class="plain" d="M850 952 L980 994 L850 1036 L720 994 Z"/><text class="t mid" x="850" y="994">Past the threshold?</text><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M720 994 H690 V1027"/><path class="arr" marker-end="url(#cmp-ah-evaluatorcomparisonl)" d="M980 994 H1010 V1027"/><text class="tm" x="700" y="984" style="text-anchor:end">yes</text><text class="tm" x="1000" y="984">no</text><rect class="pill" x="630.0" y="1028" width="120" height="36" rx="18"/><text class="t mid" x="690" y="1046">Flag note</text><rect class="pill" x="965.0" y="1028" width="90" height="36" rx="18"/><text class="t mid" x="1010" y="1046">Pass</text></svg>
+<div class="cap">Same five-step structure, different choices. Groundline extracts broader facts, keeps every fact through ranking, asks Check for evidence and confidence, re-checks partial facts too, and flags on the single most confidently missing critical fact rather than a weighted share.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1248,"height":1212}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

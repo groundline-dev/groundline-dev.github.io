@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research: One fact through the omission evaluator, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+figure{margin:0}
+svg.dgm{display:block;width:100%;height:auto;font-family:var(--font);background:var(--bg)}
+figcaption{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted);max-width:1100px}
+/* shared shapes */
+.t{font-size:16px;fill:var(--ink)}
+.tm{font-size:16px;fill:var(--muted)}
+.tb{font-weight:600}
+.mid{text-anchor:middle;dominant-baseline:central}
+.card{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.panel-gl{fill:var(--gl-tint);stroke:var(--gl-tint-line);stroke-width:1.5}
+.panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.box{fill:var(--surface);stroke:var(--line-s);stroke-width:1.5}
+.gl-fill{fill:var(--gl)}
+.gl-line{fill:var(--bg);stroke:var(--gl);stroke-width:2.5}
+.o-fill{fill:var(--other)}
+.plain{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.pill{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.bar{fill:var(--line)}
+.arr{fill:none;stroke:var(--line-s);stroke-width:1.75}
+.ah{fill:var(--line-s)}
+.ok-s{fill:var(--ok-s);stroke:var(--ok);stroke-width:1.25}
+.bad-s{fill:var(--bad-s);stroke:var(--bad);stroke-width:1.25}
+/* text in boxes (HTML inside SVG so it wraps) */
+.fo{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;font:16px/22px var(--font);color:var(--ink)}
+.fo.top{justify-content:flex-start}
+.fo b{font-weight:600}
+.fo .m{color:var(--muted)}
+.fo .c{text-align:center;align-items:center}
+.on-gl{color:var(--on-gl)}
+.on-gl .m{color:var(--on-gl);opacity:.85}
+.on-o{color:var(--on-other)}
+.on-o .m{color:var(--on-other);opacity:.85}
+.em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--gl)}
+.on-gl .em{text-decoration-color:var(--gl-emph)}
+.mono{font-family:var(--mono)}
+.illus{font-size:16px;fill:var(--muted);font-style:italic}
+.rb svg.dgm{width:100%}
+.rb .cap{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted)}
+.chip{opacity:0}.c4,.c6,.nhl{opacity:0}
+@keyframes r0{0.00%{opacity:0}13.52%{opacity:0}14.89%{opacity:1}100.00%{opacity:1}}
+.r0{animation:r0 22s linear infinite}
+@keyframes r1{0.00%{opacity:0}25.80%{opacity:0}27.16%{opacity:1}100.00%{opacity:1}}
+.r1{animation:r1 22s linear infinite}
+@keyframes r2{0.00%{opacity:0}42.61%{opacity:0}43.98%{opacity:1}100.00%{opacity:1}}
+.r2{animation:r2 22s linear infinite}
+@keyframes r3{0.00%{opacity:0}62.16%{opacity:0}63.52%{opacity:1}100.00%{opacity:1}}
+.r3{animation:r3 22s linear infinite}
+@keyframes c1{0.00%{opacity:0}3.18%{opacity:0}5.40%{opacity:1}100.00%{opacity:1}}
+.c1{animation:c1 22s linear infinite}
+@keyframes c2{0.00%{opacity:0}15.80%{opacity:0}18.07%{opacity:1}100.00%{opacity:1}}
+.c2{animation:c2 22s linear infinite}
+@keyframes c3{0.00%{opacity:0}31.53%{opacity:0}34.21%{opacity:1}100.00%{opacity:1}}
+.c3{animation:c3 22s linear infinite}
+@keyframes c4{0.00%{opacity:0}44.99%{opacity:0}47.68%{opacity:1}51.72%{opacity:1}54.41%{opacity:0}100.00%{opacity:0}}
+.c4{animation:c4 22s linear infinite}
+@keyframes c5{0.00%{opacity:0}53.07%{opacity:0}55.76%{opacity:1}100.00%{opacity:1}}
+.c5{animation:c5 22s linear infinite}
+@keyframes c6{0.00%{opacity:0}53.07%{opacity:0}55.76%{opacity:1}60.47%{opacity:1}62.50%{opacity:0}100.00%{opacity:0}}
+.c6{animation:c6 22s linear infinite}
+@keyframes chip{0.00%{transform:translate(140px,90px) scale(0.3);opacity:0;animation-timing-function:ease-in-out}0.91%{transform:translate(140px,90px) scale(0.3);opacity:0;animation-timing-function:ease-in-out}3.18%{transform:translate(140px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}13.18%{transform:translate(140px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}15.23%{transform:translate(364px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}25.45%{transform:translate(364px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}27.50%{transform:translate(588px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}42.27%{transform:translate(588px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}44.32%{transform:translate(812px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}61.82%{transform:translate(812px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}63.86%{transform:translate(1036px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}64.75%{transform:translate(1036px,316px) scale(1);opacity:1;animation-timing-function:ease-in-out}66.97%{transform:translate(1036px,330px) scale(0.6);opacity:0;animation-timing-function:ease-in-out}100.00%{transform:translate(1036px,330px) scale(0.6);opacity:0;animation-timing-function:ease-in-out}}
+.chip{animation:chip 22s linear infinite}
+@keyframes nhl{0.00%{opacity:0}28.17%{opacity:0}29.51%{opacity:1}32.20%{opacity:1}34.21%{opacity:0}100.00%{opacity:0}}
+.nhl{animation:nhl 22s linear infinite}
+@keyframes lst{0.00%{opacity:0}65.64%{opacity:0}68.30%{opacity:1}100.00%{opacity:1}}
+.lst{animation:lst 22s linear infinite}
+@keyframes gate{0.00%{opacity:0}72.73%{opacity:0}74.63%{opacity:1}100.00%{opacity:1}}
+.gate{animation:gate 22s linear infinite}
+.dl,.dr{transform-box:fill-box;transform:scaleX(.08)}.dl{transform-origin:left center}.dr{transform-origin:right center}
+@keyframes dl{0.00%{transform:scaleX(1);animation-timing-function:ease-in-out}77.49%{transform:scaleX(1);animation-timing-function:ease-in-out}80.35%{transform:scaleX(.08);animation-timing-function:ease-in-out}100.00%{transform:scaleX(.08);animation-timing-function:ease-in-out}}
+.dl{animation:dl 22s linear infinite}
+@keyframes dr{0.00%{transform:scaleX(1);animation-timing-function:ease-in-out}77.49%{transform:scaleX(1);animation-timing-function:ease-in-out}80.35%{transform:scaleX(.08);animation-timing-function:ease-in-out}100.00%{transform:scaleX(.08);animation-timing-function:ease-in-out}}
+.dr{animation:dr 22s linear infinite}
+.stamp{transform-box:fill-box;transform-origin:center}
+@keyframes stamp{0.00%{opacity:0;transform:scale(1.5);animation-timing-function:ease-in-out}80.82%{opacity:0;transform:scale(1.5);animation-timing-function:ease-in-out}82.73%{opacity:1;transform:scale(1);animation-timing-function:ease-in-out}100.00%{opacity:1;transform:scale(1);animation-timing-function:ease-in-out}}
+.stamp{animation:stamp 22s linear infinite}
+@keyframes layer{0.00%{opacity:0}0.91%{opacity:1}98.18%{opacity:1}100.00%{opacity:0}}
+.layer{animation:layer 22s linear infinite}
+@media (prefers-reduced-motion:reduce){svg.dgm *{animation:none!important}}
+</style>
+</helmet>
+<div class="rb" style="--bg:#FFFFFF;--surface:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E; --gl:#5B3BE6;--on-gl:#FFFFFF;--gl-tint:#F3F0FF;--gl-tint-line:#CFC4FF;--gl-emph:#CFC4FF; --other:#5A5C78;--on-other:#FFFFFF;--bar:#A3A6BC; --ok:#0F7A4D;--ok-s:#E3F4EC;--bad:#B42318;--bad-s:#FBE6E4;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:1448px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;color:var(--ink);font:16px/1.5 var(--font)">
+<svg class="dgm" viewBox="0 0 1400 520" role="img" aria-labelledby="f7-t-onefactjourneyl f7-d-onefactjourneyl"><title id="f7-t-onefactjourneyl">One fact through the omission evaluator</title><desc id="f7-d-onefactjourneyl">An illustrative fact, Allergic to penicillin, moves through five steps. Extract pulls it from the transcript as a fact. Rank tags it critical. Check compares it with the clinical note and tags it absent with confidence 95. Refute looks for a quote, finds no valid quote, and the label stays absent rather than changing to present. Score &amp; Flag puts it in the list of missing critical facts, where it is the highest at 0.95, then compares 0.95 with the 0.90 threshold: the gate opens and the clinical note is stamped Flagged.</desc><defs><marker id="f7-ah-onefactjourneyl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L9,5 L0,9 z"/></marker></defs><g class="layer"><rect class="pill" x="60" y="70" width="160" height="38" rx="19"/><text class="t mid" x="140" y="89">Transcript</text><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M140 108 V169"/><g id="note"><rect class="card" x="508" y="40" width="160" height="90" rx="10"/><text class="t tb" x="522" y="64">Clinical note</text><rect class="bar" x="522" y="80" width="120" height="8" rx="4"/><rect class="bar" x="522" y="96" width="132" height="8" rx="4"/><rect class="bar" x="522" y="112" width="96" height="8" rx="4"/></g><rect class="nhl" x="508" y="40" width="160" height="90" rx="10" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M588 130 V169"/><rect class="gl-line" x="50" y="170" width="180" height="80" rx="12"/><text class="t tb mid" x="140" y="210" style="font-size:18px">Extract</text><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M230 210 H273"/><rect class="gl-line" x="274" y="170" width="180" height="80" rx="12"/><text class="t tb mid" x="364" y="210" style="font-size:18px">Rank</text><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M454 210 H497"/><rect class="gl-line" x="498" y="170" width="180" height="80" rx="12"/><text class="t tb mid" x="588" y="210" style="font-size:18px">Check</text><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M678 210 H721"/><rect class="gl-line" x="722" y="170" width="180" height="80" rx="12"/><text class="t tb mid" x="812" y="210" style="font-size:18px">Refute</text><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M902 210 H945"/><rect class="box" x="946" y="170" width="404" height="80" rx="12"/><text class="t tb mid" x="1148" y="210" style="font-size:18px">Score &amp; Flag</text><text class="tm mid r0" x="140" y="278" style="">fact</text><text class="tm mid r1" x="364" y="278" style="fill:var(--gl);font-weight:600">critical</text><text class="tm mid r2" x="588" y="278" style="fill:var(--bad);font-weight:600">✕ absent · 95</text><text class="tm mid r3" x="812" y="278" style="">no valid quote found</text><g class="chip"><rect x="-125" y="0" width="250" height="128" rx="12" fill="var(--bg)" stroke="var(--line-s)" stroke-width="1.5"/><text class="t tb mid" x="0" y="22">Allergic to penicillin</text><g class="c1"><rect x="-112" y="40" width="54" height="26" rx="6" fill="var(--surface)" stroke="var(--line-s)"/><text class="t mid" x="-85" y="53">fact</text></g><g class="c2"><rect x="-50" y="40" width="78" height="26" rx="6" fill="var(--gl-tint)" stroke="var(--gl)"/><text class="mid" x="-11" y="53" style="font-size:16px;font-weight:600;fill:var(--gl)">critical</text></g><g class="c3"><rect x="-112" y="74" width="224" height="26" rx="6" class="bad-s"/><text class="mid" x="0" y="87" style="font-size:16px;font-weight:600;fill:var(--bad)">✕ absent · confidence 95</text></g><text class="tm mid c4" x="0" y="114" style="font-style:italic">looking for a quote…</text><text class="tm mid c5" x="0" y="114">no valid quote found</text><g class="c6"><text class="tm" x="132" y="92" style="text-decoration:line-through">present</text><text x="200" y="92" style="font-size:16px;font-weight:700;fill:var(--bad)">✕</text></g></g><g class="lst"><rect x="918" y="314" width="238" height="140" rx="10" fill="var(--bg)" stroke="var(--line-s)" stroke-width="1.5"/><text class="tm" x="930" y="336" style="dominant-baseline:central">missing critical facts</text><rect x="924" y="350" width="226" height="26" rx="6" fill="var(--gl-tint)"/><text class="t tb" x="932" y="363" style="dominant-baseline:central">Allergic to penicillin</text><text class="t tb" x="1144" y="363" style="dominant-baseline:central;text-anchor:end">0.95</text><text class="tm" x="932" y="389" style="dominant-baseline:central">another fact</text><text class="tm" x="1144" y="389" style="dominant-baseline:central;text-anchor:end">0.61</text><text class="tm" x="932" y="413" style="dominant-baseline:central">another fact</text><text class="tm" x="1144" y="413" style="dominant-baseline:central;text-anchor:end">0.48</text><text class="t tb" x="930" y="440" style="dominant-baseline:central">highest confidence: 0.95</text></g><g class="gate"><path class="arr" marker-end="url(#f7-ah-onefactjourneyl)" d="M1157 384 H1171"/><rect x="1172" y="314" width="176" height="140" rx="10" fill="var(--bg)" stroke="var(--line-s)" stroke-width="1.5"/><text class="t tb mid" x="1260" y="340">0.95 ≥ 0.90</text><text class="mid" x="1260" y="408" style="font-size:16px;font-weight:600;fill:var(--bad)">✕ Flagged</text><rect class="dl" x="1184" y="360" width="76" height="82" rx="4" fill="var(--surface)" stroke="var(--line-s)"/><rect class="dr" x="1260" y="360" width="76" height="82" rx="4" fill="var(--surface)" stroke="var(--line-s)"/></g><g class="stamp"><g transform="translate(588 86) rotate(-8)"><rect x="-70" y="-18" width="140" height="36" rx="6" fill="var(--bad-s)" stroke="var(--bad)" stroke-width="2"/><text class="mid" x="0" y="0" style="font-size:18px;font-weight:700;fill:var(--bad)">✕ Flagged</text></g></g><text class="illus" x="40" y="500">illustrative example</text></g></svg>
+<div class="cap">One fact’s path: extracted from the transcript, ranked critical, judged absent with 95 confidence, not cleared by Refute, so the note is flagged because its most confidently missing critical fact reaches the 0.90 threshold.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1448,"height":632}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

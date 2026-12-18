@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering decisions: make aws-up, step by step, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+* { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.45; }
+  main { max-width: 800px; margin: 0 auto; padding: 32px 20px 48px; }
+  figure { margin: 0; }
+  svg.diagram { display: block; width: 100%; max-width: 760px; height: auto; font-family: var(--font); overflow: hidden; }
+  .under { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; max-width: 760px; margin-top: 6px; }
+  figcaption { font-size: 14px; color: var(--muted); }
+  figcaption code { font-family: var(--mono); font-size: .92em; }
+  .replay {
+    flex: none; font: 12px var(--font); color: var(--muted); background: transparent;
+    border: 1px solid var(--box-stroke); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+  }
+  .replay:hover { color: var(--fg); border-color: var(--line); }
+  .replay:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
+
+  /* shared language */
+  .card { fill: var(--box); stroke: var(--box-stroke); stroke-width: 1; }
+  .badge { fill: var(--fg); }
+  .badge-num { font-size: 12px; font-weight: 700; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+  .title { font-size: 13.5px; font-weight: 600; fill: var(--fg); dominant-baseline: central; }
+  .body { font-size: 10.5px; fill: var(--muted); dominant-baseline: central; }
+  .chip { fill: var(--chip); stroke: var(--box-stroke); stroke-width: 1; }
+  .lbl { font-size: 10.5px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .lbl-b { font-size: 11.5px; font-weight: 600; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .lbl-s { font-size: 9.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+  .res-title { font-size: 11.5px; font-weight: 600; fill: var(--fg); dominant-baseline: central; }
+  .res-sub { font-size: 10px; fill: var(--muted); dominant-baseline: central; }
+  .ico { fill: var(--box); stroke: var(--fg); stroke-width: 1.4; stroke-linejoin: round; }
+  .ico-line { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linecap: round; }
+  .ink { fill: var(--fg); }
+  .hole { fill: var(--chip); }
+  .gl { fill: var(--accent); }
+  .gl-label { font-size: 11px; font-weight: 600; fill: var(--on-accent); text-anchor: middle; dominant-baseline: central; }
+  .frame { fill: none; stroke: var(--frame-stroke); stroke-width: 1.25; }
+  .frame-label { font-size: 9.5px; font-weight: 600; fill: var(--muted); dominant-baseline: central; letter-spacing: .02em; }
+  .vault { fill: var(--chip); stroke: var(--fg); stroke-width: 1.5; }
+  .vault-inner { fill: var(--box); stroke: var(--box-stroke); stroke-width: 1; }
+  .door { fill: var(--door); stroke: var(--line); stroke-width: 1; }
+  .signed { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+  .screen { fill: var(--fg); }
+  .screen-text { font-size: 8.5px; font-family: var(--mono); fill: var(--bg); dominant-baseline: central; }
+  .check { fill: var(--fg); }
+  .check-mark { font-size: 11px; font-weight: 700; fill: var(--bg); text-anchor: middle; dominant-baseline: central; }
+  .link { stroke: var(--line); stroke-width: 1.25; }
+  .cmd { fill: var(--fg); }
+  .cmd-label { font-size: 13px; font-family: var(--mono); fill: var(--bg); dominant-baseline: central; }
+  .note { font-size: 11px; fill: var(--muted); dominant-baseline: central; }
+  .arrow { fill: none; stroke: var(--line); stroke-width: 1.25; marker-end: url(#ah-awsupl); }
+  .arrow.both { marker-start: url(#ah-awsupl); }
+  .dot { fill: var(--fg); stroke: var(--bg); stroke-width: 1.2; }
+  .dot.resp { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  .ah-path { fill: var(--line); }
+
+  /* final states (the still image) */
+  .door-swing { transform-box: fill-box; transform-origin: left center; transform: scaleX(.14); }
+  .shackle { transform: translateY(-5px); }
+  .seg { opacity: 0; }
+  .a-pop { transform-box: fill-box; transform-origin: center; }
+
+  /* Animations play from CSS alone; the script only pauses off-screen diagrams and wires Replay. With reduced motion on, the final frame shows. */
+  #cam       { animation: cam 22.35s both; }
+  .a-in      { animation: fadeIn .45s ease-out var(--d, 0s) both; }
+  .a-rise    { animation: rise .45s ease-out var(--d, 0s) both; }
+  .a-pop     { animation: pop .4s cubic-bezier(.2,.8,.3,1.2) var(--d, 0s) both; }
+  .a-slide   { animation: slide var(--t, .6s) ease-in-out var(--d, 0s) both; }
+  .door-swing{ animation: door .5s ease-in-out var(--d, 0s) both; }
+  .shackle   { animation: shackle .3s ease-out var(--d, 0s) both; }
+  .seg       { animation: seg var(--t) linear var(--d); }
+  .reset * { animation: none !important; }
+  .paused * { animation-play-state: paused !important; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop    { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+  @keyframes slide  { from { transform: translate(var(--dx), var(--dy)); } to { transform: none; } }
+  @keyframes door   { from { transform: scaleX(1); } to { transform: scaleX(.14); } }
+  @keyframes shackle{ from { transform: none; } to { transform: translateY(-5px); } }
+  @keyframes seg    { from { opacity: 1; transform: translate(0, 0); } to { opacity: 1; transform: translate(var(--dx), var(--dy)); } }
+
+  /* camera: view centre (380,230); each stop = translate(380 - s*cx, 230 - s*cy) scale(s) */
+  @keyframes cam {
+    0.00%     { transform: translate(139.3px, -0.1px) scale(1.77); animation-timing-function: ease-in-out; } /* step 1 */
+    17.67% { transform: translate(139.3px, -0.1px) scale(1.77); animation-timing-function: ease-in-out; }
+    20.36% { transform: translate(-412px, -78px) scale(2);      animation-timing-function: ease-in-out; } /* step 2 */
+    34.68% { transform: translate(-412px, -78px) scale(2);      animation-timing-function: ease-in-out; }
+    37.36% { transform: translate(-336.8px, -54.5px) scale(1.12); animation-timing-function: ease-in-out; } /* step 3 */
+    58.84% { transform: translate(-336.8px, -54.5px) scale(1.12); animation-timing-function: ease-in-out; }
+    61.52% { transform: translate(-412px, -478px) scale(2);     animation-timing-function: ease-in-out; } /* step 4 */
+    79.42% { transform: translate(-412px, -478px) scale(2);     animation-timing-function: ease-in-out; }
+    82.10% { transform: translate(108px, -478px) scale(2);      animation-timing-function: ease-in-out; } /* step 5 */
+    95.53% { transform: translate(108px, -478px) scale(2);      animation-timing-function: ease-in-out; }
+    99.11% { transform: translate(0px, 0px) scale(1); }                                                   /* all steps */
+    100.00%   { transform: translate(0px, 0px) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { svg.diagram * { animation: none !important; } }
+body{margin:0;background:transparent}
+.dg-board svg.diagram{display:block;width:100%;max-width:none;height:auto}
+/* looping animation: plays, holds the final frame 25 s, repeats every 47.35 s */
+@keyframes lpawsup0{0%{transform:translate(139.3px, -0.1px) scale(1.77)}0.000%{transform:translate(139.3px, -0.1px) scale(1.77);animation-timing-function:ease-in-out}8.341%{transform:translate(139.3px, -0.1px) scale(1.77);animation-timing-function:ease-in-out}9.610%{transform:translate(-412px, -78px) scale(2);animation-timing-function:ease-in-out}16.370%{transform:translate(-412px, -78px) scale(2);animation-timing-function:ease-in-out}17.635%{transform:translate(-336.8px, -54.5px) scale(1.12);animation-timing-function:ease-in-out}27.773%{transform:translate(-336.8px, -54.5px) scale(1.12);animation-timing-function:ease-in-out}29.038%{transform:translate(-412px, -478px) scale(2);animation-timing-function:ease-in-out}37.488%{transform:translate(-412px, -478px) scale(2);animation-timing-function:ease-in-out}38.753%{transform:translate(108px, -478px) scale(2);animation-timing-function:ease-in-out}45.092%{transform:translate(108px, -478px) scale(2);animation-timing-function:ease-in-out}46.782%{transform:translate(0px) scale(1);animation-timing-function:ease}47.202%{transform:translate(0px) scale(1);animation-timing-function:ease}47.203%{transform:translate(0px) scale(1)}100%{transform:translate(0px) scale(1)}}
+@keyframes lpawsup1{0%{transform:translateY(8px);opacity:0}0.633%{transform:translateY(8px);opacity:0}0.634%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}1.584%{transform:none;opacity:1;animation-timing-function:ease-out}1.585%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup2{0%{opacity:0}4.223%{opacity:0}4.224%{opacity:0;animation-timing-function:ease-out}5.174%{opacity:1;animation-timing-function:ease-out}5.175%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup3{0%{transform:translate(-92px)}1.900%{transform:translate(-92px)}1.901%{transform:translate(-92px);animation-timing-function:ease-in-out}3.379%{transform:none;animation-timing-function:ease-in-out}3.380%{transform:none}100%{transform:none}}
+@keyframes lpawsup4{0%{opacity:0}1.055%{opacity:0}1.056%{opacity:0;animation-timing-function:ease-out}2.006%{opacity:1;animation-timing-function:ease-out}2.007%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup5{0%{transform:translateY(8px);opacity:0}0.633%{transform:translateY(8px);opacity:0}0.634%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}1.584%{transform:none;opacity:1;animation-timing-function:ease-out}1.585%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup6{0%{transform:none}3.695%{transform:none}3.696%{transform:none;animation-timing-function:ease-out}4.329%{transform:translateY(-5px);animation-timing-function:ease-out}4.330%{transform:translateY(-5px)}100%{transform:translateY(-5px)}}
+@keyframes lpawsup7{0%{opacity:0}8.341%{opacity:0}8.342%{opacity:0;animation-timing-function:ease-out}9.293%{opacity:1;animation-timing-function:ease-out}9.294%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup8{0%{transform:translateY(8px);opacity:0}9.397%{transform:translateY(8px);opacity:0}9.398%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}10.348%{transform:none;opacity:1;animation-timing-function:ease-out}10.349%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup9{0%{transform:translate(-120px)}11.931%{transform:translate(-120px)}11.932%{transform:translate(-120px);animation-timing-function:ease-in-out}13.200%{transform:none;animation-timing-function:ease-in-out}13.201%{transform:none}100%{transform:none}}
+@keyframes lpawsup10{0%{transform:translateY(8px);opacity:0}9.397%{transform:translateY(8px);opacity:0}9.398%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}10.348%{transform:none;opacity:1;animation-timing-function:ease-out}10.349%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup11{0%{transform:translateY(8px);opacity:0}9.397%{transform:translateY(8px);opacity:0}9.398%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}10.348%{transform:none;opacity:1;animation-timing-function:ease-out}10.349%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup12{0%{transform:scaleX(1)}10.664%{transform:scaleX(1)}10.665%{transform:scaleX(1);animation-timing-function:ease-in-out}11.721%{transform:scaleX(0.14);animation-timing-function:ease-in-out}11.722%{transform:scaleX(0.14)}100%{transform:scaleX(0.14)}}
+@keyframes lpawsup13{0%{opacity:0}16.366%{opacity:0}16.367%{opacity:0;animation-timing-function:ease-out}17.318%{opacity:1;animation-timing-function:ease-out}17.319%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup14{0%{transform:translateY(8px);opacity:0}17.422%{transform:translateY(8px);opacity:0}17.423%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}18.374%{transform:none;opacity:1;animation-timing-function:ease-out}18.375%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup15{0%{transform:scale(0.85);opacity:0}18.478%{transform:scale(0.85);opacity:0}18.479%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}19.324%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}19.325%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup16{0%{transform:scale(0.85);opacity:0}19.534%{transform:scale(0.85);opacity:0}19.535%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}20.380%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}20.381%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup17{0%{transform:scale(0.85);opacity:0}20.590%{transform:scale(0.85);opacity:0}20.591%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}21.436%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}21.437%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup18{0%{transform:scale(0.85);opacity:0}21.646%{transform:scale(0.85);opacity:0}21.647%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}22.492%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}22.493%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup19{0%{opacity:0}27.771%{opacity:0}27.772%{opacity:0;animation-timing-function:ease-out}28.722%{opacity:1;animation-timing-function:ease-out}28.723%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup20{0%{transform:translateY(8px);opacity:0}28.827%{transform:translateY(8px);opacity:0}28.828%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}29.778%{transform:none;opacity:1;animation-timing-function:ease-out}29.779%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup21{0%{transform:scale(0.85);opacity:0}29.672%{transform:scale(0.85);opacity:0}29.673%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}30.517%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}30.518%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup22{0%{opacity:0}31.150%{opacity:0}31.151%{opacity:0;animation-timing-function:ease-out}32.101%{opacity:1;animation-timing-function:ease-out}32.102%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup23{0%{opacity:0}31.150%{opacity:0}31.151%{opacity:0;animation-timing-function:ease-out}32.101%{opacity:1;animation-timing-function:ease-out}32.102%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup24{0%{transform:scale(0.85);opacity:0}30.305%{transform:scale(0.85);opacity:0}30.306%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}31.151%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}31.152%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup25{0%{transform:scale(0.85);opacity:0}30.728%{transform:scale(0.85);opacity:0}30.729%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}31.573%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}31.574%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup26{0%{transform:scale(0.85);opacity:0}31.150%{transform:scale(0.85);opacity:0}31.151%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}31.996%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}31.997%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup27{0%{transform:none;opacity:0}31.784%{transform:none;opacity:0}31.785%{transform:translate(0px);opacity:1}32.418%{transform:translate(73px);opacity:1}32.419%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpawsup28{0%{transform:none;opacity:0}32.417%{transform:none;opacity:0}32.418%{transform:translate(0px);opacity:1}33.052%{transform:translate(74px);opacity:1}33.053%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpawsup29{0%{transform:none;opacity:0}33.051%{transform:none;opacity:0}33.052%{transform:translate(0px);opacity:1}33.685%{transform:translate(-74px);opacity:1}33.686%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpawsup30{0%{transform:none;opacity:0}33.684%{transform:none;opacity:0}33.685%{transform:translate(0px);opacity:1}34.319%{transform:translate(-73px);opacity:1}34.320%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpawsup31{0%{opacity:0}37.486%{opacity:0}37.487%{opacity:0;animation-timing-function:ease-out}38.437%{opacity:1;animation-timing-function:ease-out}38.438%{opacity:1}100%{opacity:1}}
+@keyframes lpawsup32{0%{transform:translateY(8px);opacity:0}38.542%{transform:translateY(8px);opacity:0}38.543%{transform:translateY(8px);opacity:0;animation-timing-function:ease-out}39.493%{transform:none;opacity:1;animation-timing-function:ease-out}39.494%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+@keyframes lpawsup33{0%{transform:none;opacity:0}39.387%{transform:none;opacity:0}39.388%{transform:translate(0px);opacity:1}40.232%{transform:translate(58px);opacity:1}40.233%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpawsup34{0%{transform:none;opacity:0}40.231%{transform:none;opacity:0}40.232%{transform:translate(0px);opacity:1}41.077%{transform:translate(-58px);opacity:1}41.078%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpawsup35{0%{transform:scale(0.85);opacity:0}41.076%{transform:scale(0.85);opacity:0}41.077%{transform:scale(0.85);opacity:0;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}41.922%{transform:none;opacity:1;animation-timing-function:cubic-bezier(0.2, 0.8, 0.3, 1.2)}41.923%{transform:none;opacity:1}100%{transform:none;opacity:1}}
+</style>
+</helmet>
+<div class="dg-board" style="--accent:#5b3be6;--bg:#ffffff;--box:#f4f5fb;--box-stroke:#dcdeeb;--chip:#ffffff;--door:#dcdeeb;--fg:#14142b;--frame-stroke:#a3a6bc;--line:#7e829e;--muted:#5a5c78;--on-accent:#ffffff;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:808px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;font-family:var(--font);color:var(--fg);display:flex;flex-direction:column;gap:12px">
+<svg class="diagram" viewBox="0 0 760 460" role="img" aria-labelledby="awt awd"><defs>
+    <marker id="ah-awsupl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="ah-path" d="M0,1 L9,5 L0,9 z"/>
+    </marker>
+  </defs>
+    <title id="awt">What make aws-up does, step by step</title>
+    <desc id="awd">One command, make aws-up, run from the terminal. Step 1, sign in: a key unlocks the chosen AWS account. Step 2, store the API key: a vault labeled AWS Systems Manager Parameter Store opens and the team's Anthropic API key goes inside. Step 3, Terraform creates the resources: an EC2 server (Graviton t4g.small, 2 vCPUs, 2 GB memory); a data volume and an Elastic IP, so data and address survive upgrades; a security group and an IAM role that can read only that one key; and a monthly budget alert. Step 4, first boot: the EC2 server installs Docker and builds Groundline from the chosen commit, then the Caddy, Groundline and Postgres containers run and talk to each other. Step 5, smoke test: the developer's machine checks the deployment, and the check comes back.</desc>
+
+    <g id="cam" style="animation: 47.35s linear 0s infinite normal none running lpawsup0;">
+      <!-- ================= the command ================= -->
+      <rect class="cmd" x="16" y="14" width="140" height="30" rx="8"></rect>
+      <text class="cmd-label" x="30" y="29">$ make aws-up</text>
+      <text class="note" x="166" y="29">from the terminal</text>
+      <line class="arrow" x1="86" y1="44" x2="86" y2="63"></line>
+
+      <!-- ================= Step 1: sign in ================= -->
+      <g class="a-rise" style="--d: 0.30s; animation: 47.35s linear 0s infinite normal none running lpawsup1;">
+        <rect class="card" x="16" y="64" width="240" height="180" rx="10"></rect>
+        <circle class="badge" cx="38" cy="86" r="11"></circle><text class="badge-num" x="38" y="86">1</text>
+        <text class="title" x="58" y="86">Sign in</text>
+        <text class="body" x="30" y="110">to the chosen AWS account</text>
+
+        <rect class="chip" x="112" y="134" width="128" height="94" rx="8"></rect>
+        <text class="lbl-b" x="176" y="208">AWS account</text>
+      </g>
+      <rect class="signed a-in" x="112" y="134" width="128" height="94" rx="8" style="--d: 2.00s; animation: 47.35s linear 0s infinite normal none running lpawsup2;"></rect>
+      <!-- key -->
+      <g transform="translate(130 173)">
+        <g class="a-slide" style="--dx: -92px; --dy: 0px; --d: 0.90s; --t: .7s; animation: 47.35s linear 0s infinite normal none running lpawsup3;">
+          <g class="a-in" style="--d: 0.50s; animation: 47.35s linear 0s infinite normal none running lpawsup4;">
+            <circle class="ico-line" cx="0" cy="0" r="6.5"></circle>
+            <line class="ico-line" x1="6.5" y1="0" x2="36" y2="0"></line>
+            <path class="ico-line" d="M27 0 v5 M31.5 0 v4"></path>
+          </g>
+        </g>
+      </g>
+      <!-- padlock -->
+      <g class="a-rise" style="--d: 0.30s; animation: 47.35s linear 0s infinite normal none running lpawsup5;">
+        <path class="ico-line shackle" d="M169.5 164 V158 A6.5 6.5 0 0 1 182.5 158 V164" style="stroke-width: 2.2; --d: 1.75s; animation: 47.35s linear 0s infinite normal none running lpawsup6;"></path>
+        <rect class="ink" x="165" y="164" width="22" height="18" rx="3"></rect>
+        <circle class="hole" cx="176" cy="172" r="2.3"></circle>
+      </g>
+
+      <line class="arrow a-in" x1="256" y1="154" x2="275" y2="154" style="--d: 3.95s; animation: 47.35s linear 0s infinite normal none running lpawsup7;"></line>
+
+      <!-- ================= Step 2: store the API key ================= -->
+      <g class="a-rise" style="--d: 4.45s; animation: 47.35s linear 0s infinite normal none running lpawsup8;">
+        <rect class="card" x="276" y="64" width="240" height="180" rx="10"></rect>
+        <circle class="badge" cx="298" cy="86" r="11"></circle><text class="badge-num" x="298" y="86">2</text>
+        <text class="title" x="318" y="86">Store the API key</text>
+        <text class="body" x="290" y="110">the team's Anthropic API key</text>
+
+        <rect class="vault" x="384" y="118" width="118" height="120" rx="8"></rect>
+        <rect class="vault-inner" x="394" y="128" width="98" height="70" rx="4"></rect>
+        <text class="lbl-s" x="443" y="213">AWS Systems Manager</text>
+        <text class="lbl-b" x="443" y="226" style="font-size:10.5px">Parameter Store</text>
+      </g>
+      <!-- key chip slides into the vault -->
+      <g class="a-slide" style="--dx: -120px; --dy: 0px; --d: 5.65s; --t: .6s; animation: 47.35s linear 0s infinite normal none running lpawsup9;">
+        <g class="a-rise" style="--d: 4.45s; animation: 47.35s linear 0s infinite normal none running lpawsup10;">
+          <rect class="chip" x="410" y="144" width="76" height="38" rx="6"></rect>
+          <g transform="translate(418 163) scale(.62)">
+            <circle class="ico-line" cx="0" cy="0" r="6.5" style="stroke-width:2.2"></circle>
+            <line class="ico-line" x1="6.5" y1="0" x2="26" y2="0" style="stroke-width:2.2"></line>
+            <path class="ico-line" d="M19 0 v5 M23 0 v4" style="stroke-width:2.2"></path>
+          </g>
+          <text class="lbl" x="456" y="157" style="font-size:10px">Anthropic</text>
+          <text class="lbl" x="456" y="170" style="font-size:10px">API key</text>
+        </g>
+      </g>
+      <!-- vault door (swings open) -->
+      <g class="a-rise" style="--d: 4.45s; animation: 47.35s linear 0s infinite normal none running lpawsup11;">
+        <g class="door-swing" style="--d: 5.05s; animation: 47.35s linear 0s infinite normal none running lpawsup12;">
+          <rect class="door" x="394" y="128" width="98" height="70" rx="4"></rect>
+          <circle class="ico-line" cx="443" cy="163" r="12" style="stroke:var(--line)"></circle>
+          <path class="ico-line" d="M443 151 v5 M443 170 v5 M431 163 h5 M450 163 h5" style="stroke:var(--line)"></path>
+          <rect x="480" y="155" width="5" height="16" rx="2" fill="var(--line)"></rect>
+        </g>
+      </g>
+
+      <line class="arrow a-in" x1="516" y1="154" x2="535" y2="154" style="--d: 7.75s; animation: 47.35s linear 0s infinite normal none running lpawsup13;"></line>
+
+      <!-- ================= Step 3: Terraform creates ================= -->
+      <g class="a-rise" style="--d: 8.25s; animation: 47.35s linear 0s infinite normal none running lpawsup14;">
+        <rect class="card" x="536" y="64" width="208" height="380" rx="10"></rect>
+        <circle class="badge" cx="558" cy="86" r="11"></circle><text class="badge-num" x="558" y="86">3</text>
+        <text class="title" x="578" y="86">Terraform creates</text>
+      </g>
+
+      <!-- EC2 server -->
+      <g class="a-pop" style="--d: 8.75s; animation: 47.35s linear 0s infinite normal none running lpawsup15;">
+        <rect class="chip" x="548" y="102" width="184" height="74" rx="7"></rect>
+        <rect class="ico" x="558" y="112" width="40" height="54" rx="4"></rect>
+        <path class="ico-line" d="M564 126 h28 M564 139 h28 M564 152 h28" style="stroke-width:1"></path>
+        <circle class="ink" cx="566" cy="119" r="1.6"></circle><circle class="ink" cx="571" cy="119" r="1.6"></circle>
+        <text class="res-title" x="608" y="122">EC2 server</text>
+        <text class="res-sub" x="608" y="139">Graviton t4g.small</text>
+        <text class="res-sub" x="608" y="153">2 vCPUs · 2 GB memory</text>
+      </g>
+      <!-- data volume + Elastic IP -->
+      <g class="a-pop" style="--d: 9.25s; animation: 47.35s linear 0s infinite normal none running lpawsup16;">
+        <rect class="chip" x="548" y="184" width="184" height="82" rx="7"></rect>
+        <path class="ico" d="M577 199 v16 a15 5 0 0 0 30 0 v-16"></path>
+        <ellipse class="ico" cx="592" cy="199" rx="15" ry="5"></ellipse>
+        <text class="lbl" x="592" y="234" style="font-weight:600">Data volume</text>
+        <path class="ico" d="M672 197 h24 l9 10 l-9 10 h-24 z"></path>
+        <circle class="ico-line" cx="678" cy="207" r="2.2" style="stroke-width:1.2"></circle>
+        <text class="lbl" x="688" y="234" style="font-weight:600">Elastic IP</text>
+        <text class="lbl-s" x="640" y="253">data and address survive upgrades</text>
+      </g>
+      <!-- security group + IAM role -->
+      <g class="a-pop" style="--d: 9.75s; animation: 47.35s linear 0s infinite normal none running lpawsup17;">
+        <rect class="chip" x="548" y="274" width="184" height="82" rx="7"></rect>
+        <path class="ico" d="M592 287 l13 5 v9 c0 9 -6 14 -13 17 c-7 -3 -13 -8 -13 -17 v-9 z"></path>
+        <text class="lbl" x="592" y="331" style="font-weight:600">Security group</text>
+        <rect class="ico" x="676" y="287" width="26" height="31" rx="3"></rect>
+        <circle class="ico-line" cx="689" cy="298" r="4" style="stroke-width:1.2"></circle>
+        <path class="ico-line" d="M682 312 q7 -8 14 0" style="stroke-width:1.2"></path>
+        <text class="lbl" x="689" y="331" style="font-weight:600">IAM role</text>
+        <text class="lbl-s" x="640" y="346">role can read only that one key</text>
+      </g>
+      <!-- budget alert -->
+      <g class="a-pop" style="--d: 10.25s; animation: 47.35s linear 0s infinite normal none running lpawsup18;">
+        <rect class="chip" x="548" y="364" width="184" height="56" rx="7"></rect>
+        <path class="ico" d="M572 381 c-6 0 -9 4.5 -9 9.5 v5 l-3 4 h24 l-3 -4 v-5 c0 -5 -3 -9.5 -9 -9.5 z"></path>
+        <circle class="ink" cx="572" cy="403" r="2.2"></circle>
+        <text class="res-title" x="594" y="392">Monthly budget alert</text>
+      </g>
+
+      <line class="arrow a-in" x1="536" y1="354" x2="517" y2="354" style="--d: 13.15s; animation: 47.35s linear 0s infinite normal none running lpawsup19;"></line>
+
+      <!-- ================= Step 4: first boot ================= -->
+      <g class="a-rise" style="--d: 13.65s; animation: 47.35s linear 0s infinite normal none running lpawsup20;">
+        <rect class="card" x="276" y="264" width="240" height="180" rx="10"></rect>
+        <circle class="badge" cx="298" cy="286" r="11"></circle><text class="badge-num" x="298" y="286">4</text>
+        <text class="title" x="318" y="286">First boot</text>
+        <text class="body" x="290" y="308">installs Docker, then builds Groundline</text>
+        <text class="body" x="290" y="321">from the chosen commit</text>
+        <rect class="frame" x="286" y="334" width="220" height="100" rx="8"></rect>
+        <text class="frame-label" x="296" y="347">EC2 server</text>
+      </g>
+      <g class="a-pop" style="--d: 14.05s; animation: 47.35s linear 0s infinite normal none running lpawsup21;">
+        <rect class="chip" x="448" y="339" width="50" height="16" rx="8"></rect>
+        <text class="lbl-s" x="473" y="347" style="fill:var(--fg)">Docker</text>
+      </g>
+      <line class="link a-in" x1="350" y1="391" x2="360" y2="391" style="--d: 14.75s; animation: 47.35s linear 0s infinite normal none running lpawsup22;"></line>
+      <line class="link a-in" x1="432" y1="391" x2="442" y2="391" style="--d: 14.75s; animation: 47.35s linear 0s infinite normal none running lpawsup23;"></line>
+      <g class="a-pop" style="--d: 14.35s; animation: 47.35s linear 0s infinite normal none running lpawsup24;">
+        <rect class="chip" x="296" y="364" width="54" height="54" rx="6"></rect>
+        <text class="lbl" x="323" y="391" style="font-weight:600">Caddy</text>
+      </g>
+      <g class="a-pop" style="--d: 14.55s; animation: 47.35s linear 0s infinite normal none running lpawsup25;">
+        <rect class="gl" x="360" y="364" width="72" height="54" rx="6"></rect>
+        <text class="gl-label" x="396" y="391">Groundline</text>
+      </g>
+      <g class="a-pop" style="--d: 14.75s; animation: 47.35s linear 0s infinite normal none running lpawsup26;">
+        <rect class="chip" x="442" y="364" width="56" height="54" rx="6"></rect>
+        <text class="lbl" x="470" y="391" style="font-size:10px;font-weight:600">Postgres</text>
+      </g>
+      <circle class="dot seg" cx="323" cy="405" r="3.5" style="--dx: 73px; --dy: 0px; --d: 15.05s; --t: .3s; animation: 47.35s linear 0s infinite normal none running lpawsup27;"></circle>
+      <circle class="dot seg" cx="396" cy="405" r="3.5" style="--dx: 74px; --dy: 0px; --d: 15.35s; --t: .3s; animation: 47.35s linear 0s infinite normal none running lpawsup28;"></circle>
+      <circle class="dot resp seg" cx="470" cy="405" r="3.5" style="--dx: -74px; --dy: 0px; --d: 15.65s; --t: .3s; animation: 47.35s linear 0s infinite normal none running lpawsup29;"></circle>
+      <circle class="dot resp seg" cx="396" cy="405" r="3.5" style="--dx: -73px; --dy: 0px; --d: 15.95s; --t: .3s; animation: 47.35s linear 0s infinite normal none running lpawsup30;"></circle>
+
+      <line class="arrow a-in" x1="276" y1="354" x2="257" y2="354" style="--d: 17.75s; animation: 47.35s linear 0s infinite normal none running lpawsup31;"></line>
+
+      <!-- ================= Step 5: smoke test ================= -->
+      <g class="a-rise" style="--d: 18.25s; animation: 47.35s linear 0s infinite normal none running lpawsup32;">
+        <rect class="card" x="16" y="264" width="240" height="180" rx="10"></rect>
+        <circle class="badge" cx="38" cy="286" r="11"></circle><text class="badge-num" x="38" y="286">5</text>
+        <text class="title" x="58" y="286">Smoke test</text>
+        <text class="body" x="30" y="308">checks the deployment from</text>
+        <text class="body" x="30" y="321">the developer's machine</text>
+
+        <rect class="screen" x="32" y="340" width="76" height="50" rx="4"></rect>
+        <text class="screen-text" x="40" y="353">smoke test</text>
+        <path class="ico-line" d="M40 366 h40 M40 377 h26" style="stroke:var(--bg);stroke-width:1.6;opacity:.6"></path>
+        <path class="ico" d="M24 391 h92 l-6 7 h-80 z" style="stroke:var(--line);stroke-width:1"></path>
+        <text class="lbl-s" x="70" y="414">developer's machine</text>
+
+        <line class="arrow both" x1="111" y1="367" x2="171" y2="367"></line>
+        <rect class="gl" x="172" y="350" width="70" height="34" rx="6"></rect>
+        <text class="gl-label" x="207" y="367">Groundline</text>
+        <text class="lbl-s" x="207" y="400">deployment</text>
+      </g>
+      <circle class="dot seg" cx="112" cy="367" r="3.5" style="--dx: 58px; --dy: 0px; --d: 18.65s; --t: .4s; animation: 47.35s linear 0s infinite normal none running lpawsup33;"></circle>
+      <circle class="dot resp seg" cx="170" cy="367" r="3.5" style="--dx: -58px; --dy: 0px; --d: 19.05s; --t: .4s; animation: 47.35s linear 0s infinite normal none running lpawsup34;"></circle>
+      <g class="a-pop" style="--d: 19.45s; animation: 47.35s linear 0s infinite normal none running lpawsup35;">
+        <circle class="check" cx="242" cy="350" r="9"></circle>
+        <text class="check-mark" x="242" y="350">✓</text>
+      </g>
+    </g>
+  </svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">One command, <code>make aws-up</code>, sets up the whole deployment from the terminal, from signing in to a final smoke test.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":808,"height":560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

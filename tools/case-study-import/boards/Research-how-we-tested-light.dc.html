@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research: How we tested, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+figure{margin:0}
+svg.dgm{display:block;width:100%;height:auto;font-family:var(--font);background:var(--bg)}
+figcaption{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted);max-width:1100px}
+/* shared shapes */
+.t{font-size:16px;fill:var(--ink)}
+.tm{font-size:16px;fill:var(--muted)}
+.tb{font-weight:600}
+.mid{text-anchor:middle;dominant-baseline:central}
+.card{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.panel-gl{fill:var(--gl-tint);stroke:var(--gl-tint-line);stroke-width:1.5}
+.panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.box{fill:var(--surface);stroke:var(--line-s);stroke-width:1.5}
+.gl-fill{fill:var(--gl)}
+.gl-line{fill:var(--bg);stroke:var(--gl);stroke-width:2.5}
+.o-fill{fill:var(--other)}
+.plain{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.pill{fill:var(--bg);stroke:var(--line-s);stroke-width:1.5}
+.bar{fill:var(--line)}
+.arr{fill:none;stroke:var(--line-s);stroke-width:1.75}
+.ah{fill:var(--line-s)}
+.ok-s{fill:var(--ok-s);stroke:var(--ok);stroke-width:1.25}
+.bad-s{fill:var(--bad-s);stroke:var(--bad);stroke-width:1.25}
+/* text in boxes (HTML inside SVG so it wraps) */
+.fo{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;font:16px/22px var(--font);color:var(--ink)}
+.fo.top{justify-content:flex-start}
+.fo b{font-weight:600}
+.fo .m{color:var(--muted)}
+.fo .c{text-align:center;align-items:center}
+.on-gl{color:var(--on-gl)}
+.on-gl .m{color:var(--on-gl);opacity:.85}
+.on-o{color:var(--on-other)}
+.on-o .m{color:var(--on-other);opacity:.85}
+.em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--gl)}
+.on-gl .em{text-decoration-color:var(--gl-emph)}
+.mono{font-family:var(--mono)}
+.illus{font-size:16px;fill:var(--muted);font-style:italic}
+.rb svg.dgm{width:100%}
+.rb .cap{margin-top:12px;font-size:16px;line-height:24px;color:var(--muted)}
+
+</style>
+</helmet>
+<div class="rb" style="--bg:#FFFFFF;--surface:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E; --gl:#5B3BE6;--on-gl:#FFFFFF;--gl-tint:#F3F0FF;--gl-tint-line:#CFC4FF;--gl-emph:#CFC4FF; --other:#5A5C78;--on-other:#FFFFFF;--bar:#A3A6BC; --ok:#0F7A4D;--ok-s:#E3F4EC;--bad:#B42318;--bad-s:#FBE6E4;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:1248px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;color:var(--ink);font:16px/1.5 var(--font)">
+<svg class="dgm" viewBox="0 0 1200 640" role="img" aria-labelledby="t4-t-howwetestedl t4-d-howwetestedl"><title id="t4-t-howwetestedl">How we tested</title><desc id="t4-d-howwetestedl">Every test is a pair: a clean note with all important facts and an errored note with one critical fact removed both go into the evaluator. An errored note that is flagged is a caught omission; an errored note that passes is a missed omission; a clean note that passes is a correct pass; a clean note that is flagged is a false alarm. Keeping the numbers honest: 30 development pairs are used to tune prompts and thresholds; the config is pre-registered by committing it as JSON; a dashed wall marks no tuning past this line; the evaluator is run once on 50 held-out pairs; the result is reported. Composo’s published code was also run on the same pairs, and blind human review was used.</desc><defs><marker id="t4-ah-howwetestedl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,1 L9,5 L0,9 z"/></marker></defs><text class="t tb" x="40" y="44" style="font-size:20px">Every test is a pair</text><rect class="card" x="40" y="80" width="230" height="220" rx="12"/><foreignObject x="56" y="92" width="198" height="56"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b>Clean note:</b><span>all important facts</span></div></foreignObject><rect class="bar" x="56" y="168" width="170" height="10" rx="5"/><rect class="bar" x="56" y="194" width="190" height="10" rx="5"/><rect class="bar" x="56" y="220" width="150" height="10" rx="5"/><rect class="bar" x="56" y="246" width="180" height="10" rx="5"/><rect class="bar" x="56" y="272" width="120" height="10" rx="5"/><rect class="card" x="290" y="80" width="230" height="220" rx="12"/><foreignObject x="306" y="92" width="198" height="56"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b>Errored note:</b><span>one critical fact removed</span></div></foreignObject><rect class="bar" x="306" y="168" width="170" height="10" rx="5"/><rect class="bar" x="306" y="194" width="190" height="10" rx="5"/><rect class="bar" x="306" y="220" width="150" height="10" rx="5"/><line x1="300" y1="225" x2="464" y2="225" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect class="bar" x="306" y="246" width="180" height="10" rx="5"/><rect class="bar" x="306" y="272" width="120" height="10" rx="5"/><path class="arr" marker-end="url(#t4-ah-howwetestedl)" d="M155 80 V60 H670 V149"/><path class="arr" marker-end="url(#t4-ah-howwetestedl)" d="M520 190 H589"/><rect class="box" x="590" y="150" width="160" height="80" rx="10"/><text class="t tb mid" x="670" y="190" style="font-size:18px">Evaluator</text><path class="arr" marker-end="url(#t4-ah-howwetestedl)" d="M750 190 H803"/><rect class="ok-s" x="812" y="112" width="180" height="72" rx="10"/><foreignObject x="826" y="112" width="152" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b style="color:var(--ok)">✓ caught omission</b><span class="m">errored note, flagged</span></div></foreignObject><rect class="bad-s" x="1004" y="112" width="180" height="72" rx="10"/><foreignObject x="1018" y="112" width="152" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b style="color:var(--bad)">✕ missed omission</b><span class="m">errored note, passed</span></div></foreignObject><rect class="bad-s" x="812" y="200" width="180" height="72" rx="10"/><foreignObject x="826" y="200" width="152" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b style="color:var(--bad)">✕ false alarm</b><span class="m">clean note, flagged</span></div></foreignObject><rect class="ok-s" x="1004" y="200" width="180" height="72" rx="10"/><foreignObject x="1018" y="200" width="152" height="72"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><b style="color:var(--ok)">✓ correct pass</b><span class="m">clean note, passed</span></div></foreignObject><text class="tm mid" x="902" y="96">flagged</text><text class="tm mid" x="1094" y="96">passed</text><text class="t tb" x="40" y="372" style="font-size:20px">Keeping the numbers honest</text><rect class="box" x="30" y="420" width="240" height="120" rx="12"/><circle cx="58" cy="448" r="14" fill="var(--ink)"/><text class="mid" x="58" y="448" style="font-size:16px;font-weight:700;fill:var(--bg)">1</text><foreignObject x="50" y="466" width="204" height="66"><div xmlns="http://www.w3.org/1999/xhtml" class="fo top"><b>30 development pairs</b><span class="m">tune prompts and thresholds</span></div></foreignObject><path class="arr" marker-end="url(#t4-ah-howwetestedl)" d="M270 480 H329"/><rect class="box" x="330" y="420" width="240" height="120" rx="12"/><circle cx="358" cy="448" r="14" fill="var(--ink)"/><text class="mid" x="358" y="448" style="font-size:16px;font-weight:700;fill:var(--bg)">2</text><foreignObject x="350" y="466" width="204" height="66"><div xmlns="http://www.w3.org/1999/xhtml" class="fo top"><b>Pre-register:</b><span class="m">commit the config as JSON</span></div></foreignObject><path class="arr" marker-end="url(#t4-ah-howwetestedl)" d="M570 480 H629"/><rect class="box" x="630" y="420" width="240" height="120" rx="12"/><circle cx="658" cy="448" r="14" fill="var(--ink)"/><text class="mid" x="658" y="448" style="font-size:16px;font-weight:700;fill:var(--bg)">3</text><foreignObject x="650" y="466" width="204" height="66"><div xmlns="http://www.w3.org/1999/xhtml" class="fo top"><b>Run once on 50 held-out pairs</b></div></foreignObject><path class="arr" marker-end="url(#t4-ah-howwetestedl)" d="M870 480 H929"/><rect class="box" x="930" y="420" width="240" height="120" rx="12"/><circle cx="958" cy="448" r="14" fill="var(--ink)"/><text class="mid" x="958" y="448" style="font-size:16px;font-weight:700;fill:var(--bg)">4</text><foreignObject x="950" y="466" width="204" height="66"><div xmlns="http://www.w3.org/1999/xhtml" class="fo top"><b>Report the result</b></div></foreignObject><line x1="600" y1="398" x2="600" y2="566" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"/><text class="t mid" x="600" y="386" style="font-weight:600">no tuning past this line</text><foreignObject x="30" y="584" width="1140" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="fo "><span class="m">We also ran Composo’s published code on the same pairs, and used blind human review.</span></div></foreignObject></svg>
+<div class="cap">Each test pairs a clean note with the same note missing one critical fact, so one run measures both omissions caught and false alarms. Settings were tuned on 30 development pairs and committed before running once on 50 held-out pairs the evaluator had never seen.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1248,"height":752}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

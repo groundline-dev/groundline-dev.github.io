@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering decisions: Caddy on EC2, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+* { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.45; }
+  main { max-width: 800px; margin: 0 auto; padding: 32px 20px 48px; }
+  figure { margin: 0; }
+  svg.diagram { display: block; width: 100%; max-width: 760px; height: auto; font-family: var(--font); }
+  .under { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; max-width: 760px; margin-top: 6px; }
+  figcaption { font-size: 14px; color: var(--muted); }
+  .replay {
+    flex: none; font: 12px var(--font); color: var(--muted); background: transparent;
+    border: 1px solid var(--box-stroke); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+  }
+  .replay:hover { color: var(--fg); border-color: var(--line); }
+  .replay:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
+
+  .frame { fill: none; stroke: var(--frame-stroke); stroke-width: 1.25; }
+  .frame-label { font-size: 12px; font-weight: 600; fill: var(--muted); letter-spacing: .02em; }
+  .net { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 5 4; }
+  .net-label { font-size: 10.5px; fill: var(--muted); }
+  .box { fill: var(--box); stroke: var(--box-stroke); stroke-width: 1; }
+  .box-label { font-size: 13px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .box-label.small-box { font-size: 12.5px; }
+  .box-label.vol { font-size: 11.5px; }
+  .box-title { font-size: 13.5px; font-weight: 600; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .sub-label { font-size: 10.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+  .tag { font-size: 9.5px; fill: var(--muted); dominant-baseline: central; letter-spacing: .03em; }
+  .tag.on-accent { fill: var(--on-accent-muted); }
+  .gl { fill: var(--accent); }
+  .gl-title { font-size: 13.5px; font-weight: 600; fill: var(--on-accent); text-anchor: middle; dominant-baseline: central; }
+  .gl-sub { font-size: 10.5px; fill: var(--on-accent-muted); text-anchor: middle; dominant-baseline: central; }
+  .mono { font-family: var(--mono); }
+  .arrow { fill: none; stroke: var(--line); stroke-width: 1.25; marker-end: url(#ah-caddyec2l); }
+  .arrow.both { marker-start: url(#ah-caddyec2l); }
+  .arrow-label {
+    font-size: 11px; fill: var(--muted); text-anchor: middle; dominant-baseline: central;
+    paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round;
+  }
+  .port { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  .port-label { font-size: 11px; font-family: var(--mono); fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  .dotted { stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 1.5 3; stroke-linecap: round; }
+  .badge-label { font-size: 10px; fill: var(--muted); text-anchor: start; dominant-baseline: central; }
+  .lock-body { fill: var(--fg); }
+  .lock-shackle { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+  .renew-icon { font-size: 13px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; transform-box: fill-box; transform-origin: center; }
+  .renew { font-size: 11px; fill: var(--fg); dominant-baseline: central; }
+  .dot { fill: var(--fg); }
+  .dot.resp { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  .ah-path { fill: var(--line); }
+
+  /* Animations play from CSS alone; the script only pauses off-screen diagrams and wires Replay. With reduced motion on, the final frame shows. */
+  .seg { opacity: 0; }
+  .a-pulse { transform-box: fill-box; transform-origin: center; }
+  .seg      { animation: seg var(--t) linear var(--d); }
+  .a-fadein { animation: fadeIn var(--t, .4s) ease-out var(--d, 0s) both; }
+  .a-pulse  { animation: pulse .5s ease-in-out var(--d, 0s) both; }
+  .a-spin   { animation: spin .6s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both; }
+  .reset * { animation: none !important; }
+  .paused * { animation-play-state: paused !important; }
+  @keyframes seg    { from { opacity: 1; transform: translate(0, 0); } to { opacity: 1; transform: translate(var(--dx), var(--dy)); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse  { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.7); } }
+  @keyframes spin   { from { transform: rotate(-270deg); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { svg.diagram * { animation: none !important; } }
+body{margin:0;background:transparent}
+.dg-board svg.diagram{display:block;width:100%;max-width:none;height:auto}
+/* looping animation: plays, holds the final frame 5 s, repeats every 9.16 s */
+@keyframes lpcaddyec20{0%{opacity:0}7.859%{opacity:0}7.860%{opacity:0;animation-timing-function:ease-out}11.135%{opacity:1;animation-timing-function:ease-out}11.136%{opacity:1}100%{opacity:1}}
+@keyframes lpcaddyec21{0%{transform:scale(1)}13.099%{transform:scale(1)}13.100%{transform:scale(1);animation-timing-function:ease-in-out}15.830%{transform:scale(1.7);animation-timing-function:ease-in-out}18.559%{transform:scale(1);animation-timing-function:ease-in-out}18.560%{transform:scale(1)}100%{transform:scale(1)}}
+@keyframes lpcaddyec22{0%{opacity:0}38.864%{opacity:0}38.865%{opacity:0;animation-timing-function:ease-out}42.140%{opacity:1;animation-timing-function:ease-out}42.141%{opacity:1}100%{opacity:1}}
+@keyframes lpcaddyec23{0%{transform:rotate(-270deg)}38.864%{transform:rotate(-270deg)}38.865%{transform:rotate(-270deg);animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}45.415%{transform:none;animation-timing-function:cubic-bezier(0.2, 0.7, 0.2, 1)}45.416%{transform:none}100%{transform:none}}
+@keyframes lpcaddyec24{0%{transform:none;opacity:0}2.182%{transform:none;opacity:0}2.183%{transform:translate(0px);opacity:1}3.417%{transform:translate(54px);opacity:1}3.418%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec25{0%{transform:none;opacity:0}3.405%{transform:none;opacity:0}3.406%{transform:translate(0px);opacity:1}5.317%{transform:translate(0px, -84px);opacity:1}5.318%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec26{0%{transform:none;opacity:0}5.316%{transform:none;opacity:0}5.317%{transform:translate(0px);opacity:1}6.365%{transform:translate(46px);opacity:1}6.366%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec27{0%{transform:none;opacity:0}6.364%{transform:none;opacity:0}6.365%{transform:translate(0px);opacity:1}7.882%{transform:translate(24px, -62px);opacity:1}7.883%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec28{0%{transform:none;opacity:0}9.519%{transform:none;opacity:0}9.520%{transform:translate(0px);opacity:1}10.317%{transform:translate(38px);opacity:1}10.318%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec29{0%{transform:none;opacity:0}10.316%{transform:none;opacity:0}10.317%{transform:translate(0px);opacity:1}12.085%{transform:translate(0px, 84px);opacity:1}12.086%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec210{0%{transform:none;opacity:0}12.073%{transform:none;opacity:0}12.074%{transform:translate(0px);opacity:1}13.624%{transform:translate(74px);opacity:1}13.625%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec211{0%{transform:none;opacity:0}16.364%{transform:none;opacity:0}16.365%{transform:translate(0px);opacity:1}17.271%{transform:translate(25px);opacity:1}17.272%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec212{0%{transform:none;opacity:0}17.816%{transform:none;opacity:0}17.817%{transform:translate(0px);opacity:1}18.701%{transform:translate(21px);opacity:1}18.702%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec213{0%{transform:none;opacity:0}18.700%{transform:none;opacity:0}18.701%{transform:translate(0px);opacity:1}19.585%{transform:translate(-21px);opacity:1}19.586%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec214{0%{transform:none;opacity:0}20.130%{transform:none;opacity:0}20.131%{transform:translate(0px);opacity:1}21.092%{transform:translate(0px, -79px);opacity:1}21.093%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec215{0%{transform:none;opacity:0}21.080%{transform:none;opacity:0}21.081%{transform:translate(0px);opacity:1}24.334%{transform:translate(268px);opacity:1}24.335%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec216{0%{transform:none;opacity:0}24.333%{transform:none;opacity:0}24.334%{transform:translate(0px);opacity:1}25.622%{transform:translate(0px, 106px);opacity:1}25.623%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec217{0%{transform:none;opacity:0}25.621%{transform:none;opacity:0}25.622%{transform:translate(0px);opacity:1}26.910%{transform:translate(0px, -106px);opacity:1}26.911%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec218{0%{transform:none;opacity:0}26.909%{transform:none;opacity:0}26.910%{transform:translate(0px);opacity:1}30.164%{transform:translate(-268px);opacity:1}30.165%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec219{0%{transform:none;opacity:0}30.163%{transform:none;opacity:0}30.164%{transform:translate(0px);opacity:1}31.124%{transform:translate(0px, 79px);opacity:1}31.125%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec220{0%{transform:none;opacity:0}31.658%{transform:none;opacity:0}31.659%{transform:translate(0px);opacity:1}32.566%{transform:translate(-25px);opacity:1}32.567%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec221{0%{transform:none;opacity:0}33.667%{transform:none;opacity:0}33.668%{transform:translate(0px);opacity:1}35.218%{transform:translate(-74px);opacity:1}35.219%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec222{0%{transform:none;opacity:0}35.217%{transform:none;opacity:0}35.218%{transform:translate(0px);opacity:1}36.987%{transform:translate(0px, -84px);opacity:1}36.988%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+@keyframes lpcaddyec223{0%{transform:none;opacity:0}36.975%{transform:none;opacity:0}36.976%{transform:translate(0px);opacity:1}37.773%{transform:translate(-38px);opacity:1}37.774%{transform:none;opacity:0}100%{transform:none;opacity:0}}
+</style>
+</helmet>
+<div class="dg-board" style="--accent:#5b3be6;--bg:#ffffff;--box:#f4f5fb;--box-stroke:#dcdeeb;--fg:#14142b;--frame-stroke:#a3a6bc;--line:#7e829e;--muted:#5a5c78;--on-accent:#ffffff;--on-accent-muted:#e4deff;--font:'Space Grotesk',system-ui,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;width:808px;box-sizing:border-box;padding:24px;background:var(--bg);border-radius:12px;font-family:var(--font);color:var(--fg);display:flex;flex-direction:column;gap:12px">
+<svg class="diagram" viewBox="0 0 760 360" role="img" aria-labelledby="ct cd"><defs>
+    <marker id="ah-caddyec2l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path class="ah-path" d="M0,1 L9,5 L0,9 z"/>
+    </marker>
+  </defs>
+    <title id="ct">Caddy is the only public entry to the Groundline server</title>
+    <desc id="cd">An EC2 server (t4g.small) runs three Docker Compose containers on a private Docker network: Caddy, Groundline and Postgres. Caddy is the only container reachable from the internet. A calling app sends an HTTPS request to Caddy, and Let's Encrypt provides a certificate that is renewed about every 6 days. Caddy handles HTTPS and gets and renews certificates, then passes requests to Groundline over plain HTTP on the private network. Groundline checks the API key against Postgres, which holds only hashed API keys, and makes model calls out to the Anthropic API. A data volume stores the database and the certificates.</desc>
+
+    <!-- server frame -->
+    <rect class="frame" x="196" y="16" width="458" height="314" rx="12"></rect>
+    <text class="frame-label" x="212" y="38">EC2 server (t4g.small) · Docker Compose</text>
+
+    <!-- private network -->
+    <rect class="net" x="212" y="66" width="430" height="180" rx="10"></rect>
+    <text class="net-label" x="226" y="82">private Docker network</text>
+
+    <!-- outside, left -->
+    <rect class="box" x="8" y="70" width="104" height="40" rx="8"></rect>
+    <text class="box-label" x="60" y="90">Calling app</text>
+    <path class="arrow" d="M112 90 H150 V174 H223"></path>
+    <text class="arrow-label" x="144" y="132" style="text-anchor:end">HTTPS request</text>
+
+    <rect class="box" x="8" y="250" width="104" height="40" rx="8"></rect>
+    <text class="box-label" x="60" y="270">Let's Encrypt</text>
+    <path class="arrow both" d="M113 270 H166 V186 H223"></path>
+    <text class="arrow-label" x="160" y="222" style="text-anchor:end">certificate ·</text>
+    <text class="arrow-label" x="160" y="236" style="text-anchor:end">renewed about every 6 days</text>
+
+
+    <!-- containers -->
+    <rect class="box" x="224" y="132" width="136" height="96" rx="8"></rect>
+    <text class="tag" x="234" y="148">container</text>
+    <text class="box-title" x="292" y="174">Caddy</text>
+    <text class="sub-label" x="292" y="196">gets + renews certificates</text>
+    <g class="a-fadein" style="--d: 0.72s; --t: .3s; animation: 9.16s linear 0s infinite normal none running lpcaddyec20;">
+      <text class="badge-label" x="245" y="120">valid · 6 days</text>
+      <g transform="translate(234 121)"><g class="a-pulse" style="--d: 1.20s; animation: 9.16s linear 0s infinite normal none running lpcaddyec21;"><rect x="-5" y="-2" width="10" height="8" rx="1.5" class="lock-body"></rect><path d="M-3 -2 V-4.5 A3 3 0 0 1 3 -4.5 V-2" class="lock-shackle"></path></g></g>
+    </g>
+
+    <line class="arrow" x1="360" y1="180" x2="385" y2="180"></line>
+    <text class="arrow-label" x="378" y="120">HTTP · private</text>
+
+    <rect class="gl" x="386" y="132" width="114" height="96" rx="8"></rect>
+    <text class="tag on-accent" x="396" y="148">container</text>
+    <text class="gl-title" x="443" y="182">Groundline</text>
+
+    <line class="arrow" x1="500" y1="180" x2="521" y2="180"></line>
+    <text class="arrow-label" x="514" y="120">API-key check</text>
+
+    <rect class="box" x="522" y="132" width="108" height="96" rx="8"></rect>
+    <text class="tag" x="532" y="148">container</text>
+    <text class="box-title" x="576" y="174">Postgres</text>
+    <text class="sub-label" x="576" y="196">hashed API keys only</text>
+
+    <!-- out to Anthropic -->
+    <path class="arrow" d="M443 132 V52 H711 V159"></path>
+    <text class="arrow-label" x="600" y="43">model calls</text>
+    <rect class="box" x="668" y="160" width="88" height="40" rx="8"></rect>
+    <text class="box-label small-box" x="712" y="180">Anthropic API</text>
+
+    <!-- data volume -->
+    <line class="dotted" x1="294" y1="228" x2="294" y2="282"></line>
+    <text class="arrow-label" x="300" y="264" style="text-anchor:start">certificates</text>
+    <line class="dotted" x1="576" y1="228" x2="576" y2="282"></line>
+    <text class="arrow-label" x="582" y="264" style="text-anchor:start">database</text>
+    <rect class="box" x="224" y="282" width="406" height="24" rx="6"></rect>
+    <text class="box-label vol" x="427" y="294">Data volume</text>
+
+    <!-- renew mark -->
+    <g class="a-fadein" style="--d: 3.56s; --t: .3s; animation: 9.16s linear 0s infinite normal none running lpcaddyec22;">
+      <text class="renew-icon a-spin" x="124" y="284" style="--d: 3.56s; animation: 9.16s linear 0s infinite normal none running lpcaddyec23;">↻</text>
+      <text class="renew" x="133" y="284">renew</text>
+    </g>
+
+    <!-- moving parts -->
+    <g transform="translate(112 270)"><g class="seg" style="--dx: 54.0px; --dy: 0.0px; --d: 0.200s; --t: 0.113s; animation: 9.16s linear 0s infinite normal none running lpcaddyec24;"><rect x="-5" y="-2" width="10" height="8" rx="1.5" class="lock-body"></rect><path d="M-3 -2 V-4.5 A3 3 0 0 1 3 -4.5 V-2" class="lock-shackle"></path></g></g>
+    <g transform="translate(166 270)"><g class="seg" style="--dx: 0.0px; --dy: -84.0px; --d: 0.312s; --t: 0.175s; animation: 9.16s linear 0s infinite normal none running lpcaddyec25;"><rect x="-5" y="-2" width="10" height="8" rx="1.5" class="lock-body"></rect><path d="M-3 -2 V-4.5 A3 3 0 0 1 3 -4.5 V-2" class="lock-shackle"></path></g></g>
+    <g transform="translate(166 186)"><g class="seg" style="--dx: 46.0px; --dy: 0.0px; --d: 0.487s; --t: 0.096s; animation: 9.16s linear 0s infinite normal none running lpcaddyec26;"><rect x="-5" y="-2" width="10" height="8" rx="1.5" class="lock-body"></rect><path d="M-3 -2 V-4.5 A3 3 0 0 1 3 -4.5 V-2" class="lock-shackle"></path></g></g>
+    <g transform="translate(212 186)"><g class="seg" style="--dx: 24.0px; --dy: -62.0px; --d: 0.583s; --t: 0.139s; animation: 9.16s linear 0s infinite normal none running lpcaddyec27;"><rect x="-5" y="-2" width="10" height="8" rx="1.5" class="lock-body"></rect><path d="M-3 -2 V-4.5 A3 3 0 0 1 3 -4.5 V-2" class="lock-shackle"></path></g></g>
+    <circle class="dot seg" cx="112" cy="90" r="4.5" style="--dx: 38.0px; --dy: 0.0px; --d: 0.872s; --t: 0.073s; animation: 9.16s linear 0s infinite normal none running lpcaddyec28;"></circle>
+    <circle class="dot seg" cx="150" cy="90" r="4.5" style="--dx: 0.0px; --dy: 84.0px; --d: 0.945s; --t: 0.162s; animation: 9.16s linear 0s infinite normal none running lpcaddyec29;"></circle>
+    <circle class="dot seg" cx="150" cy="174" r="4.5" style="--dx: 74.0px; --dy: 0.0px; --d: 1.106s; --t: 0.142s; animation: 9.16s linear 0s infinite normal none running lpcaddyec210;"></circle>
+    <circle class="dot seg" cx="360" cy="180" r="4.5" style="--dx: 25.0px; --dy: 0.0px; --d: 1.499s; --t: 0.083s; animation: 9.16s linear 0s infinite normal none running lpcaddyec211;"></circle>
+    <circle class="dot seg" cx="500" cy="180" r="4.5" style="--dx: 21.0px; --dy: 0.0px; --d: 1.632s; --t: 0.081s; animation: 9.16s linear 0s infinite normal none running lpcaddyec212;"></circle>
+    <circle class="dot resp seg" cx="521" cy="180" r="4.5" style="--dx: -21.0px; --dy: 0.0px; --d: 1.713s; --t: 0.081s; animation: 9.16s linear 0s infinite normal none running lpcaddyec213;"></circle>
+    <circle class="dot seg" cx="443" cy="131" r="4.5" style="--dx: 0.0px; --dy: -79.0px; --d: 1.844s; --t: 0.088s; animation: 9.16s linear 0s infinite normal none running lpcaddyec214;"></circle>
+    <circle class="dot seg" cx="443" cy="52" r="4.5" style="--dx: 268.0px; --dy: 0.0px; --d: 1.931s; --t: 0.298s; animation: 9.16s linear 0s infinite normal none running lpcaddyec215;"></circle>
+    <circle class="dot seg" cx="711" cy="52" r="4.5" style="--dx: 0.0px; --dy: 106.0px; --d: 2.229s; --t: 0.118s; animation: 9.16s linear 0s infinite normal none running lpcaddyec216;"></circle>
+    <circle class="dot resp seg" cx="711" cy="158" r="4.5" style="--dx: 0.0px; --dy: -106.0px; --d: 2.347s; --t: 0.118s; animation: 9.16s linear 0s infinite normal none running lpcaddyec217;"></circle>
+    <circle class="dot resp seg" cx="711" cy="52" r="4.5" style="--dx: -268.0px; --dy: 0.0px; --d: 2.465s; --t: 0.298s; animation: 9.16s linear 0s infinite normal none running lpcaddyec218;"></circle>
+    <circle class="dot resp seg" cx="443" cy="52" r="4.5" style="--dx: 0.0px; --dy: 79.0px; --d: 2.763s; --t: 0.088s; animation: 9.16s linear 0s infinite normal none running lpcaddyec219;"></circle>
+    <circle class="dot resp seg" cx="385" cy="180" r="4.5" style="--dx: -25.0px; --dy: 0.0px; --d: 2.900s; --t: 0.083s; animation: 9.16s linear 0s infinite normal none running lpcaddyec220;"></circle>
+    <circle class="dot resp seg" cx="224" cy="174" r="4.5" style="--dx: -74.0px; --dy: 0.0px; --d: 3.084s; --t: 0.142s; animation: 9.16s linear 0s infinite normal none running lpcaddyec221;"></circle>
+    <circle class="dot resp seg" cx="150" cy="174" r="4.5" style="--dx: 0.0px; --dy: -84.0px; --d: 3.226s; --t: 0.162s; animation: 9.16s linear 0s infinite normal none running lpcaddyec222;"></circle>
+    <circle class="dot resp seg" cx="150" cy="90" r="4.5" style="--dx: -38.0px; --dy: 0.0px; --d: 3.387s; --t: 0.073s; animation: 9.16s linear 0s infinite normal none running lpcaddyec223;"></circle>
+  </svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">Caddy is the only container reachable from the internet. It terminates HTTPS on port 443 and obtains and renews short-lived Let's Encrypt certificates for the server's IP address automatically, so no domain is needed. It passes requests to Groundline over a private Docker network. Groundline and Postgres have no public ports. (A one-off setup container prepares the database at start-up and is not shown.)</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":808,"height":500}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

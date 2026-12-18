@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accuracy vs time, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.gl-fig svg text{font-family:'Space Grotesk',system-ui,sans-serif;font-size:14px}
+.gl-fig .grid{stroke:var(--line);stroke-width:1}
+.gl-fig .flip{stroke:var(--line-s);stroke-width:1.5;stroke-dasharray:5 5}
+.gl-fig .lab{fill:var(--ink);font-weight:600;font-size:13px}
+.gl-fig .sub{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.gl-fig .tick{fill:var(--muted);font-size:13px;text-anchor:middle}
+.gl-fig .title{fill:var(--ink);font-weight:600;text-anchor:middle}
+.gl-fig .other{fill:var(--chart-other)}
+.gl-fig .etc{fill:var(--chart-2);stroke:var(--raised);stroke-width:2}
+</style>
+</helmet>
+<div class="gl-fig" style="--raised:#FFFFFF;--bg:#F4F5FB;--ink:#14142B;--muted:#5A5C78;--line:#DCDEEB;--line-s:#7E829E;--chart-other:#A3A6BC;--chart-2:#1A9BD6;width:680px;box-sizing:border-box;padding:24px;background:var(--raised);border-radius:12px;font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px">
+<svg viewBox="0 0 632 300" style="width:100%;height:auto;display:block" role="img" aria-label="Paired score against median time per note for four omission evaluators. Composo one-step: 0.660 in 1.0 seconds. Composo Align: 0.760 in 25 seconds. DeepEval SummarizationMetric: 0.540 in 39 seconds. Composo enumerate-then-check: 0.900 in 188 seconds.">
+<g class="grid"><line x1="72" y1="196.0" x2="612" y2="196.0"/><line x1="72" y1="152.0" x2="612" y2="152.0"/><line x1="72" y1="108.0" x2="612" y2="108.0"/><line x1="72" y1="64.0" x2="612" y2="64.0"/><line x1="72" y1="20.0" x2="612" y2="20.0"/><line x1="126.2" y1="20" x2="126.2" y2="240"/><line x1="306.2" y1="20" x2="306.2" y2="240"/><line x1="486.2" y1="20" x2="486.2" y2="240"/></g>
+<line x1="72" y1="240" x2="612" y2="240" class="flip"/>
+<text x="612" y="234" class="tick" style="text-anchor:end">coin flip</text>
+<text x="62" y="244.5" class="tick" style="text-anchor:end">0.5</text>
+<text x="62" y="200.5" class="tick" style="text-anchor:end">0.6</text>
+<text x="62" y="156.5" class="tick" style="text-anchor:end">0.7</text>
+<text x="62" y="112.5" class="tick" style="text-anchor:end">0.8</text>
+<text x="62" y="68.5" class="tick" style="text-anchor:end">0.9</text>
+<text x="62" y="24.5" class="tick" style="text-anchor:end">1.0</text>
+<text x="126.2" y="260" class="tick">1 s</text>
+<text x="306.2" y="260" class="tick">10 s</text>
+<text x="486.2" y="260" class="tick">100 s</text>
+<text x="342" y="290" class="title">Median time per note (log scale)</text>
+<text x="14" y="130" class="title" transform="rotate(-90 14 130)">Paired score</text>
+<circle cx="126.2" cy="169.6" r="7" class="other"><title>Composo one-step: paired score 0.660 · 1.0 s</title></circle>
+<text x="140.2" y="167.6" class="lab" style="text-anchor:start">Composo one-step</text><text x="140.2" y="183.6" class="sub" style="text-anchor:start">0.660 · 1.0 s</text>
+<circle cx="377.8" cy="125.6" r="7" class="other"><title>Composo Align: paired score 0.760 · 25 s</title></circle>
+<text x="391.8" y="123.6" class="lab" style="text-anchor:start">Composo Align</text><text x="391.8" y="139.6" class="sub" style="text-anchor:start">0.760 · 25 s</text>
+<circle cx="412.6" cy="222.4" r="7" class="other"><title>DeepEval SummarizationMetric: paired score 0.540 · 39 s</title></circle>
+<text x="398.6" y="220.4" class="lab" style="text-anchor:end">DeepEval SummarizationMetric</text><text x="398.6" y="236.4" class="sub" style="text-anchor:end">0.540 · 39 s</text>
+<circle cx="535.5" cy="64.0" r="8" class="etc"><title>Composo enumerate-then-check: paired score 0.900 · 188 s</title></circle>
+<text x="521.5" y="62.0" class="lab" style="text-anchor:end">Composo enumerate-then-check</text><text x="521.5" y="78.0" class="sub" style="text-anchor:end">0.900 · 188 s</text>
+</svg>
+<div style="font-size:14px;line-height:20px;color:var(--muted)">Each dot is one omission evaluator on the same 50 pairs. Only the enumerate-then-check evaluator scores well, and it takes about three minutes per note.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
