@@ -22,6 +22,7 @@ Then visit http://localhost:8000.
 | `css/site.css` | Header, sidebar outline, case study, team, acknowledgements, footer | Changing shared layout |
 | `css/landing.css` | Landing page only, every rule scoped under `#welcome` | Replacing the landing page |
 | `js/site.js` | All behaviour (see below) | Rarely |
+| `css/pipeline.css`, `js/pipeline.js` | Prototype: the step strip and fact card beside the evaluator steps in 5.3 | Changing or removing the prototype |
 | `assets/` | Logo files and favicon; put images here | Adding images |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are | Never |
 
