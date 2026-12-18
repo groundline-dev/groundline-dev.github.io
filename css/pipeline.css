@@ -48,7 +48,7 @@
 #cs-content .pl-zone[data-composo=on] .pl-cmp{display:block}
 #cs-content .pl-lane{flex:none;order:-1;padding-top:36px}
 #cs-content .pl-zone[data-composo=on] .pl-lane{display:block}
-#cs-content .pl-strip li[data-kind=model]:nth-child(2) .pl-cmp,#cs-content .pl-strip li:last-child .pl-cmp{color:var(--ink);font-weight:600}
+#cs-content .pl-strip li[data-kind=model]:nth-child(2) .pl-cmp{color:var(--ink);font-weight:600}
 
 /* ---------- C: follow one fact (a line in the dock, below 1440px) ---------- */
 #cs-content .pl-fact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:13px;line-height:20px}

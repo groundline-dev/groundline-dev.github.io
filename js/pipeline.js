@@ -16,8 +16,7 @@
     { id: 'rank',     label: 'Rank',    model: true,  composo: 'Audit' },
     { id: 'check',    label: 'Check',   model: true,  composo: 'Check' },
     { id: 'refute',   label: 'Refute',  model: true,  composo: 'Refute' },
-    { id: 'score',    label: 'Score',   model: false, composo: 'Score' },
-    { id: 'flagging', label: 'Flag',    model: false, composo: null },
+    { id: 'score-and-flag', label: 'Score & Flag', model: false, composo: 'Score & Flag' },
   ];
   // The fact the card follows (Figures 8 and 13), one tag per step reached.
   const FACT = {
@@ -28,8 +27,7 @@
       { cls: 'pl-tag pl-sev',      text: 'Critical' },
       { cls: 'pl-tag pl-mis', ic: 'mis', text: 'Absent · 95' },
       { cls: 'pl-tag pl-mis', ic: 'mis', text: 'Not cleared', note: 'no quote found' },
-      { cls: 'pl-tag',             text: 'Top missing · 0.95' },
-      { cls: 'pl-tag pl-flag',     text: 'Flagged', note: '0.95 ≥ 0.90' },
+      { cls: 'pl-tag pl-flag',     text: 'Flagged', note: 'top missing 0.95 ≥ 0.90' },
     ],
   };
   // What Composo does at the same step, from the case study text.
@@ -38,8 +36,7 @@
     'Composo also audits the list here, and can drop facts.',
     'Composo’s Check returns no quote or confidence.',
     'Composo re-checks absent facts only, and can move them to partial.',
-    'Composo scores a weighted share of the missing facts.',
-    'Composo has no flag step.',
+    'Composo scores a weighted share of all missing facts.',
   ];
 
   const heads = STEPS.map(s => document.getElementById(s.id));
@@ -143,7 +140,7 @@
      The active step is the last heading above a reading line about a third
      of the way down the screen. An IntersectionObserver tells us when the
      step text is on screen; only then does a passive scroll listener check
-     the six headings, at most once a frame. (Observing the headings alone
+     the step headings, at most once a frame. (Observing the headings alone
      misses jumps, when a heading goes straight from below the screen to
      above the line.) The page scrolls normally throughout. */
   const hh = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 69;
