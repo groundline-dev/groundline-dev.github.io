@@ -56,7 +56,7 @@
   $('#toc').innerHTML = toc;
 
   /* mobile drawer gets a copy of the header tabs */
-  $('.sb-nav').innerHTML = $$('.nav a').map(a => `<a href="${a.getAttribute('href')}">${esc(a.textContent.trim())}</a>`).join('');
+  $('.sb-nav').innerHTML = $$('.nav a').map(a => `<a href="${a.getAttribute('href')}"${a.target ? ` target="${a.target}" rel="noopener"` : ''}>${esc(a.textContent.trim())}</a>`).join('');
 
   /* ---------- elements ---------- */
   const links = $$('.toc a'), dots = links.map(a => a.querySelector('.dot'));
