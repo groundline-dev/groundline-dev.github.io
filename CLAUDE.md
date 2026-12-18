@@ -25,7 +25,7 @@ When asked to copy or port a landing page in:
 
 ## Must stay unchanged
 
-- **Header:** `.hdr`, `#brand` (with `data-lockup` and `data-totop`), `.nav` and its `a[data-nav]` tabs, `.gh` (the GitHub link), `#navind`, `#obtn`.
+- **Header:** `.hdr`, `#brand` (with `data-lockup` and `data-totop`), `.nav` and its `a[data-nav]` tabs, `.gh` (the GitHub link), `#navind`, `#obtn`, `#themebtn` (the light/dark toggle) and the theme script in `<head>`.
 - **Progress line:** `#prog`, `#loop`, `#loopp`, `#loopg`.
 - **Sidebar:** `#sb`, `#sbin`, `#sbx`, `#sblogo`, `#track`, `#fill`, `#toc`, `.sb-nav`, `#scrim`.
 - **Logo:** `<template id="gl-lockup">`. Its `.lkb` group, `.ulr` line and `__` id placeholders are used by the animations.

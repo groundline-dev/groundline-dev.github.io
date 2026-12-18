@@ -215,6 +215,24 @@
   sb.addEventListener('click', e => { if (e.target.closest('a') && !isWide()) setDrawer(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
 
+  /* ---------- light/dark toggle (#themebtn) ----------
+     No saved choice: follow the system setting. A click picks the other theme;
+     if that matches the system setting the saved choice is cleared instead. */
+  const root = document.documentElement, sysDark = matchMedia('(prefers-color-scheme:dark)');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+  const themeBtn = $('#themebtn');
+  const labelTheme = () => themeBtn && themeBtn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    try {
+      if ((next === 'dark') === sysDark.matches) { delete root.dataset.theme; localStorage.removeItem('gl-theme'); }
+      else { root.dataset.theme = next; localStorage.setItem('gl-theme', next); }
+    } catch (e) { root.dataset.theme = next; }
+    labelTheme();
+  });
+  sysDark.addEventListener('change', labelTheme);
+  labelTheme();
+
   /* ---------- logos return to the top of the page ---------- */
   $$('[data-totop]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault(); setDrawer(false);

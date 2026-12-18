@@ -33,7 +33,7 @@ Then visit http://localhost:8000.
 - **Logo handoff.** The header logo burrows into its line as the sidebar slides in, then pops up in the sidebar.
 - **Mobile.** An "Outline" button opens the outline as a drawer. The header logo's line loops down into a reading-progress line, then erases itself after the case study.
 - **Back to top.** Clicking any Groundline logo scrolls to the top of the page.
-- **Light and dark.** The page follows the visitor's system setting.
+- **Light and dark.** The page follows the visitor's system setting. The sun/moon button in the header switches theme, and the choice is remembered in the browser (`localStorage` key `gl-theme`). Switching back to the system's theme clears the saved choice.
 
 ## Settings
 
@@ -46,7 +46,7 @@ These are attributes on `<body>` in `index.html`:
 | `data-handoff` | `burrow` · `slide` · `scroll` · `off` (header-to-sidebar logo animation) | `burrow` |
 | `data-align` | `center` · `left` (case study column) | `center` |
 
-To force a theme, add `data-theme="dark"` or `data-theme="light"` to `<html>`.
+To force a theme for everyone, add `data-theme="dark"` or `data-theme="light"` to `<html>` (a visitor's saved toggle choice still wins).
 
 ## Common edits
 
