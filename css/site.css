@@ -23,7 +23,7 @@ a{color:var(--accent)}
 .brand{--h:40px;transition:opacity .35s,transform .35s}
 .brand.gone{opacity:0;transform:translateY(-6px);pointer-events:none}
 .nav{position:relative;align-self:stretch;margin-left:auto;display:flex;align-items:center;gap:24px;font-size:15px;font-weight:500}
-.nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none}
+.nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .nav a:hover,.nav a.on{color:var(--ink)}
 .nav svg{width:18px;height:18px}
 #navind{position:absolute;bottom:-1px;left:0;width:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent);transition:transform .35s cubic-bezier(.2,.7,.2,1),width .35s cubic-bezier(.2,.7,.2,1);pointer-events:none}
@@ -188,12 +188,15 @@ p.draft-note,.cs p.draft-note{display:block;padding:6px 12px;font-size:14px;line
   .sb-x{display:inline-flex;position:absolute;top:12px;right:12px;width:44px;height:44px;align-items:center;justify-content:center;border:0;background:none;color:var(--ink);border-radius:6px;cursor:pointer}
   .sb-x svg{width:20px;height:20px}
 }
-@media (max-width:760px){
+/* below 980px the tabs no longer fit beside the Outline button: they move into the drawer */
+@media (max-width:979px){
   .nav a:not(.gh){display:none}
-  .nav .gh span{display:none}
-  .hdr-in{padding:0 16px;gap:12px}
   .sb-nav{display:block}
   #navind{display:none}
+}
+@media (max-width:760px){
+  .nav .gh span{display:none}
+  .hdr-in{padding:0 16px;gap:12px}
 }
 @media (max-width:480px){
   .brand{--h:34px}
