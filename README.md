@@ -52,7 +52,10 @@ To force a theme for everyone, add `data-theme="dark"` or `data-theme="light"` t
 
 ### Write the case study
 
-Edit the HTML inside `<article id="cs-content">` in `index.html`.
+The case study is written in a Google Doc and imported. Download it as .docx, then run
+`python3 -I ignore/import/import_case_study.py "<path>.docx"`. It rewrites everything between `<!-- BEGIN CASE STUDY` and `<!-- END CASE STUDY -->` inside `<article id="cs-content">`, so hand edits there are lost on the next import. (The script lives in the gitignored `ignore/` folder for now.)
+
+The rules below are what the import produces, and what to follow when editing by hand.
 
 - `<h2>` starts a section and `<h3>` a subsection. Number them in the text ("2.3 Scoring coverage"). The outline copies them as written.
 - Give each heading a short `id` so links stay stable. A missing one is made from the heading text.
