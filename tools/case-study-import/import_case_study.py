@@ -45,7 +45,9 @@ TAG = re.compile(r'^\[\s*DIAGRAM\s*:\s*([^\]|]+?)\s*((?:\|[^\]]*)?)\]\s*$', re.I
 # (the first cell of the table starts with this text); delete a line to keep that table
 DROP_TABLES = {'Evaluator': 'Existing-omissions, Existing-commissions and Existing-tradeoff show the same numbers'}
 # repo-only visuals and the heading ids they hook onto; the report warns if one is gone
-HOOKS = {'js/pipeline.js (step strip and fact card)': ['extract', 'rank', 'check', 'refute', 'score-and-flag']}
+HOOKS = {'js/pipeline.js (step strip and fact card)': ['extract', 'rank', 'check', 'refute', 'score-and-flag'],
+         'index.html landing page (its "See how it works" links)': ['our-solution-groundline', 'solution-design',
+                                                                   'return-information-that-is-useful-to', 'integrations-architecture']}
 
 # --- legacy placement, used only while the doc has no [DIAGRAM: …] tags ---
 # doc image (word/media/<name>) -> figures that replace it
