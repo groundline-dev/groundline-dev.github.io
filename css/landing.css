@@ -35,10 +35,25 @@
 #welcome .badge[data-ic=partial]{color:var(--par);background:var(--par-s)}
 #welcome .badge[data-ic=missing]{color:var(--mis);background:var(--mis-s)}
 
-/* hero; the section starts below the fixed header */
-#welcome .lp-hero{padding:calc(var(--hh) + clamp(40px,6vw,88px)) 0 clamp(56px,8vw,96px)}
+/* opening screen: the big logo, below the fixed header */
+#welcome .lp-intro{min-height:100svh;padding:calc(var(--hh) + 48px) 24px 48px;display:grid;place-content:center;justify-items:center;gap:clamp(16px,3vw,28px);text-align:center}
+#welcome .lp-logo img{width:min(620px,88vw);height:auto}
+#welcome .lp-logo-l{display:block}
+#welcome .lp-logo-d{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #welcome .lp-logo-l{display:none}
+  :root:not([data-theme=light]) #welcome .lp-logo-d{display:block}
+}
+:root[data-theme=dark] #welcome .lp-logo-l{display:none}
+:root[data-theme=dark] #welcome .lp-logo-d{display:block}
+#welcome .lp-tagline{font-size:clamp(22px,3.4vw,34px);line-height:1.3;font-weight:500;letter-spacing:-.02em;color:var(--muted);max-width:24em;text-wrap:balance}
+#welcome .lp-down{margin-top:clamp(24px,6vh,64px);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-s);color:var(--muted);text-decoration:none}
+#welcome .lp-down:hover{color:var(--accent);border-color:var(--accent)}
+#welcome .lp-down svg{width:20px;height:20px}
+
+/* hero */
+#welcome .lp-hero{padding:clamp(40px,6vw,88px) 0 clamp(56px,8vw,96px);scroll-margin-top:var(--hh)}
 #welcome .lp-hero .lp-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,64px);align-items:center}
-#welcome .lp-txt .lp-eyebrow{font-weight:600}
 #welcome h1{font-size:clamp(40px,5.6vw,56px);line-height:1.04;letter-spacing:-.035em}
 #welcome .lp-sub{font-size:20px;line-height:30px;color:var(--muted);max-width:34em;margin-bottom:12px}
 #welcome .lp-demo{background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow);padding:20px;display:grid;gap:12px}
