@@ -79,43 +79,148 @@
      ================================================================= -->
 <!-- BEGIN LANDING PAGE -->
 <section id="welcome" data-section="welcome">
- <div>
-  <h1>Finding what AI summaries leave out</h1>
-  <p class="pitch">Groundline is an omission detector and summary evaluator. It compares a summary with its source and shows what was kept, what was only partly kept, and what went missing.</p>
-  <div class="btns">
-   <a class="btn pri" href="#case-study">Read the case study
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-   <a class="btn" href="#team">Meet the team</a>
+
+ <div class="lp-hero">
+  <div class="lp-wrap">
+   <div class="lp-txt">
+    <p class="lp-eyebrow">Summaries you can trust</p>
+    <h1>Every critical fact, accounted for.</h1>
+    <p class="lp-sub">Groundline is an open-source evaluator that flags critical omissions and errors in AI-generated summaries, built for high-stakes industries, starting with healthcare.</p>
+    <div class="lp-cta">
+     <a class="lp-btn lp-pri" href="#case-study">View Case Study
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+     <a class="lp-btn" href="https://github.com/groundline-dev/groundline" target="_blank" rel="noopener">Get it on GitHub</a>
+    </div>
+   </div>
+   <div class="lp-demo" role="group" aria-label="Sample Groundline result for a clinical note">
+    <div class="lp-demo-hd"><strong>Clinical note · visit summary</strong><span class="badge" data-ic="missing">Flagged</span></div>
+    <div class="lp-meter"><b>2/3</b><div class="lp-meter-bar"><span>Critical facts covered</span><div class="lp-track"><i style="width:67%"></i></div></div></div>
+    <div class="lp-find lp-mis">
+     <div class="lp-find-top"><strong>Stopped taking lisinopril two weeks ago</strong><span class="badge" data-ic="missing">Missing</span></div>
+     <span class="lp-sev">Critical · confidence 0.94</span>
+     <q>I ran out of the blood pressure pills a couple of weeks back and didn't refill them.</q>
+    </div>
+    <div class="lp-find">
+     <div class="lp-find-top"><strong>Chest tightness when climbing stairs</strong><span class="badge" data-ic="covered">Covered</span></div>
+    </div>
+    <div class="lp-find">
+     <div class="lp-find-top"><strong>Father had a heart attack at 52</strong><span class="badge" data-ic="partial">Partial</span></div>
+    </div>
+    <p class="lp-note">Sample example for illustration, not real patient data.</p>
+   </div>
   </div>
  </div>
- <figure style="margin:0">
-  <div class="ill" aria-label="Illustration: a source document compared with its summary">
-   <div class="doc">
-    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Source</h3>
-    <div class="row cov"><div class="bar" style="flex:.9"></div><span class="badge" data-ic="covered">Covered</span></div>
-    <div class="row cov"><div class="bar" style="flex:.7"></div><span class="badge" data-ic="covered">Covered</span></div>
-    <div class="row par"><div class="bar" style="flex:.8"></div><span class="badge" data-ic="partial">Partial</span></div>
-    <div class="row mis"><div class="bar" style="flex:.85"></div><span class="badge" data-ic="missing">Missing</span></div>
-    <div class="row cov"><div class="bar" style="flex:.6"></div><span class="badge" data-ic="covered">Covered</span></div>
+
+ <div class="lp-block lp-alt">
+  <div class="lp-wrap lp-stack">
+   <div class="lp-lead">
+    <h2>A missing fact leaves nothing to point at</h2>
+    <p>AI is good at spotting what a summary got wrong, but not at spotting what it left out. In medicine, a missing medication or symptom can change a patient's care.</p>
    </div>
-   <div class="links" aria-hidden="true">
-    <svg viewBox="0 0 40 240" preserveAspectRatio="none" fill="none" stroke="var(--line-s)" stroke-width="1.5" stroke-dasharray="3 4"><path d="M0 54 C20 54 20 54 40 54M0 94 C20 94 20 94 40 94M0 134 C20 134 20 174 40 174M0 214 C20 214 20 134 40 134"/></svg>
+   <div class="lp-stats">
+    <div class="lp-stat"><b>0.50–0.63</b><p>How well AI judges detect omissions. A score of 0.50 is a coin flip.</p></div>
+    <div class="lp-stat"><b>18%</b><p>of AI-generated clinical notes contained omissions.</p></div>
+    <div class="lp-stat"><b>14.9%</b><p>of clinical notes were signed off by clinicians with no edits at all.</p></div>
    </div>
-   <div class="doc">
-    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h8"/></svg>Summary</h3>
-    <div class="row"><div class="bar" style="flex:.95"></div></div>
-    <div class="row"><div class="bar" style="flex:.75"></div></div>
-    <div class="row"><div class="bar" style="flex:.6"></div></div>
-    <div class="row"><div class="bar" style="flex:.8"></div></div>
+   <p class="lp-note">Sources: Composo, <em>LLM Judges Verify Presence, Not Absence</em> (2026); UC Davis Health study (2026).</p>
+  </div>
+ </div>
+
+ <div class="lp-block">
+  <div class="lp-wrap lp-split">
+   <div class="lp-txt">
+    <h2>Built on a proven method</h2>
+    <p>Instead of asking "what's missing?", Groundline first lists every fact the source establishes, ranks how critical each one is, then checks whether the summary includes it. A second pass double-checks every flag before it reaches you.</p>
+    <a class="lp-more" href="#our-solution-groundline">See how it works →</a>
    </div>
-   <div class="meter">
-    <b>70%</b>
-    <div class="track"><i style="width:60%;background:var(--cov)"></i><i style="width:20%;background:var(--par)"></i><i style="width:20%;background:var(--mis)"></i></div>
-    <span>coverage</span>
+   <ol class="lp-steps">
+    <li><strong>Extract</strong><span>Every fact a complete summary should record, with a quote from the source.</span></li>
+    <li><strong>Rank</strong><span>Critical, supporting or peripheral, using a clinical severity rubric.</span></li>
+    <li><strong>Check</strong><span>Present, partial or absent, with a confidence that it's missing.</span></li>
+    <li><strong>Refute</strong><span>A second look that can clear a flag only with a quote from the summary.</span></li>
+    <li><strong>Score &amp; Flag</strong><span>The summary is flagged when a critical fact is likely missing.</span></li>
+   </ol>
+  </div>
+ </div>
+
+ <div class="lp-block lp-alt">
+  <div class="lp-wrap lp-split lp-flip">
+   <div class="lp-txt">
+    <h2>Better at catching what others miss</h2>
+    <p>Tested on OmissionBench, a medical summary benchmark, Groundline catches [X]% of omissions, compared to [Y]% for [competitor].</p>
+    <a class="lp-more" href="#solution-design">Read the research →</a>
+   </div>
+   <div class="lp-chart" role="img" aria-label="Paired scores on omissions: Groundline placeholder, Composo enumerate-then-check 0.795, Composo API 0.760, Composo prompt-only judge 0.639, DeepEval SummarizationMetric 0.54. 0.5 is a coin flip.">
+    <span class="draft-note lp-draft">Draft numbers · not final</span>
+    <strong>Paired score on omissions (higher is better)</strong>
+    <div class="lp-bars">
+     <div class="lp-row lp-us"><span><strong>Groundline</strong></span><div class="lp-trk"><i style="width:60%"></i></div><b>[score]</b></div>
+     <div class="lp-row"><span>Composo enumerate-then-check (research)</span><div class="lp-trk"><i style="width:59%"></i></div><b>0.795</b></div>
+     <div class="lp-row"><span>Composo API</span><div class="lp-trk"><i style="width:52%"></i></div><b>0.760</b></div>
+     <div class="lp-row"><span>Composo prompt-only judge (research)</span><div class="lp-trk"><i style="width:27.8%"></i></div><b>0.639</b></div>
+     <div class="lp-row"><span>DeepEval SummarizationMetric</span><div class="lp-trk"><i style="width:8%"></i></div><b>0.54</b></div>
+    </div>
+    <div class="lp-axis"><span></span><div><span>0.5 · coin flip</span><span>1.0</span></div><span></span></div>
+    <p class="lp-note">Competitor scores from the case study draft. Groundline's bar is a placeholder until final results are in.</p>
    </div>
   </div>
-  <figcaption class="note">Sample result for illustration only.</figcaption>
- </figure>
+ </div>
+
+ <div class="lp-block">
+  <div class="lp-wrap lp-split">
+   <div class="lp-txt">
+    <h2>More than a score</h2>
+    <p>Groundline returns every missing fact and unsupported claim, how critical it is, and the source quote behind it, so you know exactly what to fix.</p>
+    <a class="lp-more" href="#return-information-that-is-useful-to">See an example →</a>
+   </div>
+   <div class="lp-code">
+<pre><code>{
+  <span class="k">"flagged"</span>: <span class="l">true</span>,
+  <span class="k">"score"</span>: <span class="l">0.94</span>,
+  <span class="k">"findings"</span>: [
+    {
+      <span class="k">"fact"</span>: "Stopped taking lisinopril two weeks ago",
+      <span class="k">"severity"</span>: "critical",
+      <span class="k">"status"</span>: "absent",
+      <span class="k">"confidence"</span>: <span class="l">0.94</span>,
+      <span class="k">"source_quote"</span>: "I ran out of the blood pressure pills a couple of weeks back…"
+    }
+  ]
+}</code></pre>
+    <p class="lp-note">Sample output for illustration; field names may differ from the final API.</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="lp-block lp-alt">
+  <div class="lp-wrap lp-stack">
+   <div class="lp-lead">
+    <h2>Fits the way you already work</h2>
+    <p>Use it as a Python library, deploy it as an API server any app can call, or send results to the eval tool you already use.</p>
+   </div>
+   <div class="lp-ways">
+    <div class="lp-way"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><h3>Python library</h3><p>Check summaries inside your Python app.</p><code>pip install groundline</code></div>
+    <div class="lp-way"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><h3>API server</h3><p>Check summaries from any app, in any language, with one setup your apps share.</p></div>
+    <div class="lp-way"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 01-12 0zM12 17v4"/></svg><h3>Eval tool adapter</h3><p>See the results in the eval tool you already use.</p></div>
+   </div>
+   <a class="lp-more" href="#integrations-architecture">View architecture →</a>
+  </div>
+ </div>
+
+ <div class="lp-block">
+  <div class="lp-wrap lp-split lp-even">
+   <div class="lp-txt">
+    <h2>Built for patient privacy</h2>
+    <p>Every integration option runs on your own infrastructure, and every evaluator uses models that can sign a BAA.</p>
+   </div>
+   <div class="lp-chips">
+    <span class="lp-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></svg>Self-hosted</span>
+    <span class="lp-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>BAA-ready models</span>
+    <span class="lp-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 118 0M12 16v5"/></svg>Open source</span>
+   </div>
+  </div>
+ </div>
+
 </section>
 <!-- END LANDING PAGE -->
 

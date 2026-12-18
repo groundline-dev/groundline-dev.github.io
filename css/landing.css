@@ -1,40 +1,118 @@
 /* =====================================================================
    Landing page styles (REPLACEABLE).
-   Everything here is scoped to #welcome so it can't affect the rest of
-   the site. When the real landing page arrives, replace this file's
-   contents with its styles, keeping every selector under #welcome.
+   Ported from the "Groundline landing page" artifact. Everything is
+   scoped to #welcome, and landing classes start with lp- so the site's
+   own classes (.badge, .note, .nav …) can't clash with them. Status
+   badges and the draft label reuse the site's .badge and .draft-note.
    ===================================================================== */
 
-#welcome{min-height:100svh;padding:calc(var(--hh) + clamp(32px,6vw,88px)) 24px clamp(48px,6vw,96px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center;max-width:1168px;margin:0 auto}
-#welcome h1{font-size:clamp(40px,6vw,56px);line-height:1.02;letter-spacing:-.04em}
-#welcome .pitch{font-size:20px;line-height:30px;color:var(--muted);max-width:34ch;margin:24px 0 32px}
-#welcome .btns{display:flex;flex-wrap:wrap;gap:12px}
-#welcome .btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:6px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line-s);color:var(--ink);background:var(--raised)}
-#welcome .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-#welcome .btn svg{width:18px;height:18px}
+#welcome{font-size:16px;line-height:24px}
+#welcome p{margin:0}
+#welcome h2{font-size:clamp(28px,3.6vw,36px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+#welcome h3{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em}
+#welcome a{color:var(--accent)}
+#welcome a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#welcome .lp-wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+#welcome .lp-block{padding:clamp(56px,8vw,96px) 0}
+#welcome .lp-alt{background:var(--raised);border-block:1px solid var(--line)}
+#welcome .lp-note{font-size:14px;line-height:20px;color:var(--muted)}
+#welcome .lp-txt{display:grid;gap:16px;align-content:start}
+#welcome .lp-txt p,#welcome .lp-lead p{font-size:18px;line-height:28px;color:var(--muted)}
+#welcome .lp-lead{display:grid;gap:16px;max-width:40em}
+#welcome .lp-stack{display:grid;gap:40px}
+#welcome .lp-more{font-weight:600;text-decoration:none;justify-self:start}
+#welcome .lp-more:hover{text-decoration:underline}
 
-/* sample illustration: a source compared with its summary */
-#welcome .ill{background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:start}
-#welcome .doc h3{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:6px}
-#welcome .doc h3 svg{width:16px;height:16px}
-#welcome .row{display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 8px;border-radius:6px;margin-bottom:6px}
-#welcome .bar{height:8px;border-radius:4px;background:var(--line);flex:1}
-#welcome .row.cov{background:var(--cov-s)}#welcome .row.par{background:var(--par-s)}#welcome .row.mis{background:var(--mis-s)}
-#welcome .cov .badge{color:var(--cov)}#welcome .par .badge{color:var(--par)}#welcome .mis .badge{color:var(--mis)}
-#welcome .links{position:relative;height:100%}
-#welcome .links svg{position:absolute;inset:0;width:100%;height:100%}
-#welcome .meter{grid-column:1/-1;display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
-#welcome .meter b{font-size:32px;letter-spacing:-.03em}
-#welcome .meter span{font-size:14px;color:var(--muted)}
-#welcome .meter .track{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+/* buttons */
+#welcome .lp-cta{display:flex;gap:12px;flex-wrap:wrap}
+#welcome .lp-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:var(--radius-sm);font-weight:600;text-decoration:none;border:1px solid var(--line-s);color:var(--ink);background:var(--raised)}
+#welcome .lp-btn.lp-pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#welcome .lp-btn svg{width:18px;height:18px}
+
+/* status badges: the site's .badge, as pills */
+#welcome .badge{height:28px;padding:0 12px 0 8px;border-radius:99px}
+#welcome .badge[data-ic=covered]{color:var(--cov);background:var(--cov-s)}
+#welcome .badge[data-ic=partial]{color:var(--par);background:var(--par-s)}
+#welcome .badge[data-ic=missing]{color:var(--mis);background:var(--mis-s)}
+
+/* hero; the section starts below the fixed header */
+#welcome .lp-hero{padding:calc(var(--hh) + clamp(40px,6vw,88px)) 0 clamp(56px,8vw,96px)}
+#welcome .lp-hero .lp-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,64px);align-items:center}
+#welcome .lp-txt .lp-eyebrow{font-weight:600}
+#welcome h1{font-size:clamp(40px,5.6vw,56px);line-height:1.04;letter-spacing:-.035em}
+#welcome .lp-sub{font-size:20px;line-height:30px;color:var(--muted);max-width:34em;margin-bottom:12px}
+#welcome .lp-demo{background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow);padding:20px;display:grid;gap:12px}
+#welcome .lp-demo-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+#welcome .lp-meter{display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--radius-md);background:var(--bg)}
+#welcome .lp-meter b{font-size:32px;line-height:1;letter-spacing:-.03em}
+#welcome .lp-meter-bar{flex:1;display:grid;gap:8px;font-size:14px;line-height:20px;color:var(--muted)}
+#welcome .lp-track{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+#welcome .lp-track i{display:block;height:100%;background:var(--accent);border-radius:8px}
+#welcome .lp-find{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 16px;display:grid;gap:8px}
+#welcome .lp-find.lp-mis{background:var(--mis-s);border-color:color-mix(in srgb,var(--mis) 35%,transparent)}
+#welcome .lp-find-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+#welcome .lp-find q{font-size:14px;line-height:20px;color:var(--muted)}
+#welcome .lp-sev{font-size:12px;line-height:16px;font-weight:600;color:var(--muted)}
+
+/* problem stats */
+#welcome .lp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#welcome .lp-stat{border-top:3px solid var(--accent);padding-top:16px;display:grid;gap:8px;align-content:start}
+#welcome .lp-stat b{font-size:clamp(40px,5.5vw,60px);line-height:1;letter-spacing:-.04em}
+
+/* two-column blocks */
+#welcome .lp-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,5vw,64px);align-items:center}
+#welcome .lp-split.lp-even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#welcome .lp-flip>:first-child{order:2}
+
+/* method steps */
+#welcome .lp-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+#welcome .lp-steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:16px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 16px;box-shadow:var(--shadow)}
+#welcome .lp-steps li::before{content:counter(s);grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:700}
+#welcome .lp-steps li span{font-size:14px;line-height:20px;color:var(--muted)}
+#welcome .lp-steps li:last-child{border-color:var(--accent)}
+
+/* results chart: Groundline in --accent, everyone else in --chart-other */
+#welcome .lp-chart{background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow);padding:24px;display:grid;gap:12px}
+#welcome .lp-draft{justify-self:start;font-size:12px;line-height:20px;padding:0 8px}
+#welcome .lp-bars{display:grid;gap:12px}
+#welcome .lp-row,#welcome .lp-axis{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14px;line-height:20px}
+#welcome .lp-trk{height:28px;background:var(--bg);border-radius:var(--radius-sm)}
+#welcome .lp-trk i{display:block;height:100%;min-width:4px;border-radius:var(--radius-sm);background:var(--chart-other)}
+#welcome .lp-us .lp-trk i{background:none;border:2px dashed var(--accent)}
+#welcome .lp-row b{font-variant-numeric:tabular-nums}
+#welcome .lp-us b{color:var(--accent)}
+#welcome .lp-axis{font-size:12px;line-height:16px;color:var(--muted)}
+#welcome .lp-axis div{display:flex;justify-content:space-between}
+
+/* sample output */
+#welcome .lp-code{display:grid;gap:8px}
+#welcome .lp-code pre{margin:0;overflow-x:auto;background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow);padding:20px;font:14px/22px var(--mono)}
+#welcome .lp-code .k{color:var(--accent)}
+#welcome .lp-code .l{color:var(--muted);font-weight:600}
+
+/* ways to integrate */
+#welcome .lp-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#welcome .lp-way{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-md);padding:20px;display:grid;gap:12px;align-content:start}
+#welcome .lp-way svg{width:28px;height:28px;color:var(--accent)}
+#welcome .lp-way p{color:var(--muted)}
+#welcome .lp-way code{justify-self:start;font:14px/20px var(--mono);background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-sm);padding:2px 8px}
+
+/* privacy */
+#welcome .lp-chips{display:flex;flex-wrap:wrap;gap:12px}
+#welcome .lp-chip{display:inline-flex;align-items:center;gap:12px;padding:12px 16px;background:var(--raised);border:1px solid var(--line);border-radius:var(--radius-md);font-weight:600}
+#welcome .lp-chip svg{width:24px;height:24px;color:var(--accent)}
 
 @media (max-width:860px){
-  #welcome{grid-template-columns:minmax(0,1fr);min-height:auto}
-  #welcome .pitch{max-width:none}
+  #welcome .lp-hero .lp-wrap,#welcome .lp-split,#welcome .lp-split.lp-even,#welcome .lp-ways{grid-template-columns:minmax(0,1fr)}
+  #welcome .lp-flip>:first-child{order:0}
 }
-@media (max-width:480px){
-  #welcome .ill{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);padding:12px;gap:6px}
-  #welcome .badge{font-size:0;gap:0}
-  #welcome .badge svg{width:16px;height:16px}
-  #welcome .row{padding:6px}
+@media (max-width:700px){
+  #welcome .lp-stats{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  #welcome .lp-wrap{padding:0 16px}
+  #welcome .lp-row{grid-template-columns:minmax(0,1fr) 4em;row-gap:4px}
+  #welcome .lp-row>span{grid-column:1/-1}
+  #welcome .lp-axis{grid-template-columns:minmax(0,1fr) 4em}
+  #welcome .lp-axis>span:first-child{display:none}
 }
