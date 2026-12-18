@@ -19,8 +19,9 @@ What it does
     the play-once animation in js/diagrams.js, and unique ids.
   * Until the doc has its first tag, the legacy rules below (IMAGES, REPLACE,
     AFTER, WIDE) place the diagrams instead. Once it has one, they are ignored.
-  * Draft leftovers (word counts, [TODO …], [LINK …], the Todo list) are kept
-    and marked class="draft-note" so they are easy to spot and to strip later.
+  * Draft leftovers (word counts, [TODO …], [LINK …]) are kept and marked
+    class="draft-note" so they are easy to spot and to strip later. The doc's
+    Todo list (a "Todo" Heading 1 and what follows it) is left out.
   * Replaces everything between <!-- BEGIN CASE STUDY --> and
     <!-- END CASE STUDY --> in index.html. Run it again for each new draft.
   * Writes the diagram styles into the generated block of css/diagrams.css.
@@ -416,7 +417,7 @@ def build(doc):
     h2n = h3n = 0
     lists = []                      # open list stack: [(tag, level)]
     in_bracket = False
-    todo = None                     # collecting the Todo list into an aside
+    todo = None                     # where the doc's Todo list starts in out; it is left out of the site
     skip_heading1 = False
 
     def close_lists(to=-1):
@@ -439,9 +440,9 @@ def build(doc):
             st = ''                     # body text that was styled as a heading by mistake
         if st == 'Heading1':
             close_lists()
-            if todo is not None: out.append('</aside>'); todo = None
+            if todo is not None: del out[todo:]; todo = None
             if t.lower().startswith('todo'):
-                out.append('<aside class="draft-note draft-block"><b>Todo (from the draft)</b>'); todo = True
+                todo = len(out)
             skip_heading1 = True
             return
         if not t and not imgs:
@@ -490,7 +491,7 @@ def build(doc):
         else:
             close_lists()
             if st in ('Heading2', 'Heading3') and todo is not None:
-                out.append('</aside>'); todo = None
+                del out[todo:]; todo = None
             if st == 'Heading2':
                 h2n += 1; h3n = 0
                 out.append(f'\n<h2 id="{slug(t, used)}">{h2n}. {esc(t)}</h2>')
@@ -565,7 +566,7 @@ def build(doc):
 
     walk(doc.body)
     close_lists()
-    if todo is not None: out.append('</aside>')
+    if todo is not None: del out[todo:]
 
     # References: footnotes as numbered notes
     if doc.fn_order:

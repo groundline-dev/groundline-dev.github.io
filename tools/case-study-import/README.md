@@ -83,7 +83,8 @@ Near the top of `import_case_study.py`:
 
 - Headings become numbered sections (`1. Introduction`, `1.1 …`), and every heading gets an id. The sidebar outline is built from the h2 and h3 headings.
 - A heading with more than 20 words is treated as body text, since it was most likely styled as a heading by mistake. An empty heading is skipped.
-- Draft leftovers such as word counts, `[TODO …]` notes and the Todo list stay on the page, marked with `class="draft-note"` so they are easy to find and remove later.
+- Draft leftovers such as word counts and `[TODO …]` notes stay on the page, marked with `class="draft-note"` so they are easy to find and remove later.
+- The doc's Todo list, a "Todo" Heading 1 and everything under it up to the next heading, is left out.
 - Footnotes become numbered notes at the end of the case study.
 - Board animations play once, when the figure scrolls into view, through `js/diagrams.js`. Board colours are mapped to the site's tokens, so dark mode follows the site's toggle.
 
