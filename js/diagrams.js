@@ -23,7 +23,8 @@
     : null;
 
   figs.forEach(fig => {
-    const svg = fig.querySelector('.dg-svg'), btn = fig.querySelector('.dg-replay');
+    // the card is the play container, so HTML diagrams animate as well as SVG ones
+    const svg = fig.querySelector('.dg-card') || fig.querySelector('.dg-svg'), btn = fig.querySelector('.dg-replay');
     if (!svg) return;
     svg.classList.add('play', 'paused'); // hold on the first frame until it's on screen
     if (io) io.observe(svg); else svg.classList.remove('paused');
