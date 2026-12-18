@@ -377,32 +377,32 @@
 .dg .dg-board .a-pulse{transform-box:fill-box;transform-origin:center}
 .dg .play .dg-board .a-pulse{animation:pulse-decisionscaddyec2 .5s ease-in-out var(--d, 0s) both}
 .dg .play .dg-board .a-spin{animation:spin-decisionscaddyec2 .6s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both}
-@keyframes slide-decisionsawsup{from { transform: translate(var(--dx), var(--dy)); } to { transform: none; }}
-@keyframes door-decisionsawsup{from { transform: scaleX(1); } to { transform: scaleX(.14); }}
-@keyframes seg-decisionsawsup{from { opacity: 1; transform: translate(0, 0); } to { opacity: 1; transform: translate(var(--dx), var(--dy)); }}
 @keyframes cam-decisionsawsup{0.00% { transform: translate(139.3px, -0.1px) scale(1.77); animation-timing-function: ease-in-out; } 17.67% { transform: translate(139.3px, -0.1px) scale(1.77); animation-timing-function: ease-in-out; } 20.36% { transform: translate(-412px, -78px) scale(2); animation-timing-function: ease-in-out; } 34.68% { transform: translate(-412px, -78px) scale(2); animation-timing-function: ease-in-out; } 37.36% { transform: translate(-336.8px, -54.5px) scale(1.12); animation-timing-function: ease-in-out; } 58.84% { transform: translate(-336.8px, -54.5px) scale(1.12); animation-timing-function: ease-in-out; } 61.52% { transform: translate(-412px, -478px) scale(2); animation-timing-function: ease-in-out; } 79.42% { transform: translate(-412px, -478px) scale(2); animation-timing-function: ease-in-out; } 82.10% { transform: translate(108px, -478px) scale(2); animation-timing-function: ease-in-out; } 95.53% { transform: translate(108px, -478px) scale(2); animation-timing-function: ease-in-out; } 99.11% { transform: translate(0px, 0px) scale(1); } 100.00% { transform: translate(0px, 0px) scale(1); }}
-@keyframes rise-decisionsawsup{from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; }}
-@keyframes pop-decisionsawsup{from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; }}
-@keyframes shackle-decisionsawsup{from { transform: none; } to { transform: translateY(-5px); }}
+@keyframes door-decisionsawsup{from { transform: scaleX(1); } to { transform: scaleX(.14); }}
 @keyframes fadeIn-decisionsawsup{from { opacity: 0; } to { opacity: 1; }}
+@keyframes pop-decisionsawsup{from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; }}
+@keyframes rise-decisionsawsup{from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; }}
+@keyframes seg-decisionsawsup{from { opacity: 1; transform: translate(0, 0); } to { opacity: 1; transform: translate(var(--dx), var(--dy)); }}
+@keyframes shackle-decisionsawsup{from { transform: none; } to { transform: translateY(-5px); }}
+@keyframes slide-decisionsawsup{from { transform: translate(var(--dx), var(--dy)); } to { transform: none; }}
 @keyframes dimWin-decisionsphoneline{0% { opacity: 1; } 12% { opacity: .25; } 88% { opacity: .25; } 100% { opacity: 1; }}
-@keyframes windowOut-decisionsphoneline{0% { opacity: 1; } 8% { opacity: 0; } 92% { opacity: 0; } 100% { opacity: 1; }}
-@keyframes windowIn-decisionsphoneline{0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; }}
-@keyframes travel-decisionsphoneline{0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }}
 @keyframes fadeIn-decisionsphoneline{from { opacity: 0; } to { opacity: 1; }}
+@keyframes travel-decisionsphoneline{0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }}
+@keyframes windowIn-decisionsphoneline{0% { opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; }}
+@keyframes windowOut-decisionsphoneline{0% { opacity: 1; } 8% { opacity: 0; } 92% { opacity: 0; } 100% { opacity: 1; }}
 @keyframes dot-decisionsadapterswap{0% { opacity: 0; transform: none; } 2.5% { opacity: 1; transform: none; animation-timing-function: ease-in-out; } 13.5% { opacity: 1; transform: translateX(1225px); animation-timing-function: ease-in-out; } 23.5% { opacity: 1; transform: none; } 24.5% { opacity: 0; transform: none; } 44.5% { opacity: 0; transform: none; } 45.5% { opacity: 1; transform: none; animation-timing-function: ease-in-out; } 56.5% { opacity: 1; transform: translateX(1225px); animation-timing-function: ease-in-out; } 67.5% { opacity: 1; transform: none; } 68.5%, 100% { opacity: 0; transform: none; }}
-@keyframes unch-decisionsadapterswap{0%, 31% { opacity: 0; } 38%, 87.5% { opacity: 1; } 94%, 100% { opacity: 0; }}
 @keyframes new-decisionsadapterswap{0%, 30% { opacity: 0; transform: translateY(150px); animation-timing-function: ease-out; } 43.75% { opacity: 1; transform: none; } 87.5% { opacity: 1; transform: none; animation-timing-function: ease-in; } 93%, 100% { opacity: 0; transform: translateY(150px); }}
-@keyframes pulse-decisionsadapterswap{0%, 25% { opacity: 0; } 34% { opacity: .4; } 43.75%, 100% { opacity: 0; }}
 @keyframes old-decisionsadapterswap{0%, 25% { opacity: 1; transform: none; } 34% { opacity: .25; transform: translateY(110px); animation-timing-function: ease-in; } 38% { opacity: 0; transform: translateY(150px); } 92% { opacity: 0; transform: translateY(150px); animation-timing-function: ease-out; } 99%, 100% { opacity: 1; transform: none; }}
-@keyframes pop-decisionsrpspifcr{from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; }}
-@keyframes grow-decisionsrpspifcr{from { transform: scaleX(0); } to { transform: none; }}
-@keyframes sweep-decisionsrpspifcr{0% { opacity: 0; transform: none; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; transform: translateX(280px); }}
+@keyframes pulse-decisionsadapterswap{0%, 25% { opacity: 0; } 34% { opacity: .4; } 43.75%, 100% { opacity: 0; }}
+@keyframes unch-decisionsadapterswap{0%, 31% { opacity: 0; } 38%, 87.5% { opacity: 1; } 94%, 100% { opacity: 0; }}
 @keyframes fadeIn-decisionsrpspifcr{from { opacity: 0; } to { opacity: 1; }}
-@keyframes spin-decisionscaddyec2{from { transform: rotate(-270deg); } to { transform: none; }}
+@keyframes grow-decisionsrpspifcr{from { transform: scaleX(0); } to { transform: none; }}
+@keyframes pop-decisionsrpspifcr{from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; }}
+@keyframes sweep-decisionsrpspifcr{0% { opacity: 0; transform: none; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; transform: translateX(280px); }}
 @keyframes fadeIn-decisionscaddyec2{from { opacity: 0; } to { opacity: 1; }}
 @keyframes pulse-decisionscaddyec2{0%, 100% { transform: scale(1); } 50% { transform: scale(1.7); }}
 @keyframes seg-decisionscaddyec2{from { opacity: 1; transform: translate(0, 0); } to { opacity: 1; transform: translate(var(--dx), var(--dy)); }}
+@keyframes spin-decisionscaddyec2{from { transform: rotate(-270deg); } to { transform: none; }}
 .dg[data-src="Intro-example"] .gl-fig{--tint:var(--chart-ramp-1)}
 .dg[data-src="Our-omission-steps"] .gl-fig{--tint:var(--chart-ramp-1)}
 .dg[data-src="Our-commission-lanes"] .gl-fig{--tint:var(--chart-ramp-1)}
