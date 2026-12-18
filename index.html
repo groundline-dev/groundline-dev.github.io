@@ -579,22 +579,22 @@ Used blind human reviews to check if our evaluator's judgement held up
 </div>
 
 <h3 id="evaluator-comparison">5.3 Evaluator Comparison</h3>
-<h4>The 5-steps Evaluator and how it evolved</h4>
+<h4 id="the-5-steps-evaluator-and-how">The 5-steps Evaluator and how it evolved</h4>
 <p>The design for the different steps in our evaluator came from Composo's published work, and it includes 5 different steps with 4 Opus model calls: Extract, Rank, Check, Refute and Score. Below is a side-by-side comparison between our Omission Evaluator and Composo's:</p>
 <figure class="fig ph-fig">
  <div class="box"><span>Diagram to come</span></div>
  <figcaption>Figure 15 (placeholder): Our omissions pipeline beside Composo's research pipeline (B3), step by step</figcaption>
 </figure>
 <p>Despite having the same structure, as our research progressed, we incorporated changes on how our steps work, which led to the difference in results.</p>
-<h5>Extract</h5>
+<h5 id="extract">Extract</h5>
 <p>The goal of our pipeline's first step is to generate a list based on a consultation transcript with all the facts that a clinical note should include. The list is the result of our first model call.</p>
 <p>This is where we first differ from Composo. Their initial prompt asked the model for "short and atomic" facts. We changed it to ask for "one point per clinical item, written at the level a well-written note would state it". One example of how that worked is, for a specific pair of notes, "44-year-old female", "left shoulder pain" and "severe" became one opening fact. As a result, the average number of facts from this step changed from 52 to 30.</p>
 <p>In this scenario, fewer facts means a lower chance of a clean note getting flagged. The tradeoff of having broader facts is that if only part of a fact is missing, the chances of it getting marked “partial” instead of “absent” is higher, and these circumstances would not trigger a flagging.</p>
-<h5>Rank</h5>
+<h5 id="rank">Rank</h5>
 <p>During this step, the list of facts is passed along to Opus so it can label each fact as “critical”, “supporting” or “peripheral”. The rubric for each option is shared via the prompt and the model returns the same list of facts now labeled, ordered by severity along with a short explanation about the ranking. The summary is not shared at this stage, so its contents don't interfere with the model's choice.</p>
 <p>Composo uses this step to also audit their list of facts, removing duplicated items, and elements such as small talk and housekeeping. This is the main difference of how we implement this step. Our omission evaluator skips those types of facts during the Extract step, so they never make into the list, rendering the audit unnecessary. If something slips through and makes into the list, it's ranked as “peripheral”.</p>
 <p>By taking this approach, we give up on making any mistakes the Extract left behind and may end up with more noise on the final list. However, we're also not allowing potentially “critical” facts getting wrongfully dropped during this step, which we saw happening during experiments with Composo's evaluator. Additionally, this is the most expensive and slowest part of their pipeline: Composo's audit runs with GPT-5.5 at high effort, and took 73-135 seconds and $0.19-0.34 per consultation. That was most of their full pipeline's time, and about $0.33 of its $0.50 per paired notes.</p>
-<h5>Check</h5>
+<h5 id="check">Check</h5>
 <p>After compiling a list of facts and their importance, it's now time to search for them in the final summary. This was the perfect job for a decision model: for each fact, we made a call to Jev and asked it to return the probability of it being covered in the clinical note, providing it with 3 choices: “present", “partial" or “absent”. Making multiple calls per summary was cheap and fast with Jev.</p>
 <p>However, due to the obstacle imposed by the lack of a BAA, we switched to using Opus instead. With that change, our initial implementation had to be adjusted:</p>
 <ol><li>
@@ -605,14 +605,14 @@ Changed the prompt to include a request for Opus to provide quotes from the summ
 The prompt now asks the model to include a whole number, between 0 and 100, of how sure it is of that chosen classification
 </li></ol>
 <p>Adjustments 2 and 3 listed above are where we differ from Composo, as their Check step does not require evidence or the confidence value. It's important to clarify that the term “confidence” for Opus does not mean the same thing as it does for Jev. While for the last model it reflects the probability for the fact to be missing, for Opus this is a self-reported, uncalibrated number. It's still an important piece of our architecture and how a clinical note gets flagged, as we'll explain during the Score step.</p>
-<h5>Refute</h5>
+<h5 id="refute">Refute</h5>
 <p>Next, our evaluator passes a list of facts that were labeled “partial” or “absent” and the clinical note in a new model call to Opus, asking it to re-check those facts. The model is asked if the fact was found and answers with “full", “partial” or “no”, along with a quote to support the classification. Our code plays a big role in what happens next, as we review the quote returned by Opus and determine if it's valid or not. If Refute classified a fact as “full” and the quote it included is considered valid, an “absent” or “partial” label initially provided by Check would be updated to “present”. Any other scenario would maintain Check's classification so, for example, an “absent” fact that Refute considered “partial” would remain as “absent”.</p>
 <p>There are a few ways in which our Refute step deviates from Composo's, the main one is how we only allow a Check's flag to move to “present”, while Composo allows an “absent” fact to be updated to “partial”. Also, despite the fact that Composo only passes “absent” facts through the Refute step, we noticed that most of our false positives were coming from “partial”, so we decided to include those as well. Overall, we get less false alarms at the cost of having less precise labels.</p>
 <p>For this step, we implemented a blind human review to confirm if the decision made by the model was accurate. One person, without seeing what either model had decided, judged 50 decisions made by Refute and agreed with it 46 times (92%).</p>
-<h5>Score</h5>
+<h5 id="score">Score</h5>
 <p>This step is where we organize all of the work returned from the previous steps: we count the different labels, rank missing facts based on their “confidence” score, collect quotes and calculate missing and weighted ratios. We do this deterministically, adding no model calls or new judgement.</p>
 <p>We took a different approach compared to Composo for this step. In their pipeline, this is where they calculate the note final score by calculating a weighted share of all facts missing. Each severity label is assigned a value and the missing verdict determines the weight of that fact, which means supporting or peripheral facts can dilute the impact of a critical fact fully missing from the summary. This was not interesting for our purposes; for high-stakes industries even a single critical fact missing is serious enough to deem it faulty.</p>
-<h5>Flagging</h5>
+<h5 id="flagging">Flagging</h5>
 <p>Another different choice we made from Composo was our decision to add a final sixth step. This is where the magic happens. During this step we decide if a clinical note should be flagged as having critical facts missing or not. After many experiments, we realized that an omission evaluator is only effective if it can also identify when a summary is good and nothing important is absent, without flagging it. It took us several rounds of testing to find the threshold that caught the highest number of omissions while keeping the false positives as low as possible. Using a threshold of 0.90, our evaluator caught 16/50 omissions and flagged 1/50 clean notes, compared to Composo's results of 4/50 and 0/50, respectively.</p>
 <p>The “confidence” returned on the Check step is what the threshold is measured against. We established the following: a summary with only “supporting” and “peripheral” facts missing can't be flagged and its final score is the highest confidence amongst all “critical” facts.</p>
 <p>his decision reflects the needs of our target audience, where a critical missing fact, such as an allergy reported by a patient to their doctor being absent from their clinical note, can mean life or death.</p>
@@ -624,9 +624,9 @@ The prompt now asks the model to include a whole number, between 0 and 100, of h
 <p>It is important to highlight some of the limitations of our research. Although we achieved promising results, a group of 50 paired notes is still considered a small sample. Additionally, since medical information is so well protected, our evaluator was tested on mock data only, drawn from ACI-Bench and PriMock57, which are open datasets specifically used to test AI clinical scribes without exposing real patient data. Lastly, catching omissions continues to be a difficult task for LLMs: despite outperforming the published benchmark used in our research, our evaluator was still only able to catch 36% of the missing critical facts.</p>
 
 <h3 id="the-commission-evaluator">5.6 The Commission Evaluator</h3>
-<h5>Where our built-in configurations came from</h5>
+<h5 id="where-our-built-in-configurations-came">Where our built-in configurations came from</h5>
 <p>During the ideation phase of our project we learned how the presence of both omissions and commissions presented a significant issue with AI generated clinical notes. After researching and settling on our omission evaluator, we decided to address the second issue and develop a commission evaluator as well.</p>
-<h5>Reverse-Lean</h5>
+<h5 id="reverse-lean">Reverse-Lean</h5>
 <p>Our initial approach was to try running the steps of our omission pipeline but extracting facts from the summary and searching for them in the transcript. That worked extremely well: Reverse-Lean caught 166 of 172 errored notes while DeepEval's <code>HallucinationMetric</code> identified 122. We then tested different adjustments to the steps, and implemented a few changes:</p>
 <ul><li>
 Combining the Rank and Check steps: the latter asks the model to both check if the claim is supported by the transcript and to provide the level of confidence it has on its own assessment
@@ -636,7 +636,7 @@ Skipped the Score step, as no counting or ratios needed
 The threshold with the best balance between catching commissions while keeping false positives low was found to be 0.80.
 </li></ul>
 <p>However, although catching effectiveness measured at over 96%, it came at a large token usage and latency, with an average speed 5 times higher than DeepEval and a per pair cost of $0.28 against their $0.0021.</p>
-<h5>Quick</h5>
+<h5 id="quick">Quick</h5>
 <p>Despite being very effective at catching commissions, the cost and latency for Reverse-Lean made its use case very restrictive. In general, one-shot prompt LLM calls are fairly good at identifying added or contradicted facts in a summary, so we understood the need to add to Groundline a similar type of evaluator. This is how we decided to add Quick to our offers of Commission checkers.</p>
 <p>As we worked on creating the adapter solution for DeepEval, we started experimenting with the <code>HallucionationMetric</code>, their commission's checker. Once again, we started working from open source code and made changes until the pipeline behaved as we needed and achieved similar or better results. Here's how they compare:</p>
 <ul><li>
@@ -675,7 +675,7 @@ As a service they host in their own AWS account, called through an HTTPS API
 As two DeepEval metrics, which call that service through the Groundline SDK
 </li></ol>
 <p>All three methods run the same evaluators. What changes is where the evaluator runs, whose API key pays for model calls, and how transcripts and notes travel through the system.</p>
-<h4>Imported as a Python Library</h4>
+<h4 id="imported-as-a-python-library">Imported as a Python Library</h4>
 <p>For organizations that would like to integrate Groundline’s summary evaluation into their application directly, Groundline offers a Python library, <code>groundline-core</code>. An AI Scribe backend, for example, can evaluate a summary note within the same app that produced it.</p>
 <figure class="fig dg" data-dg data-src="Integrations-library">
  <div class="dg-card">
@@ -732,7 +732,7 @@ As two DeepEval metrics, which call that service through the Groundline SDK
  </div>
 </figure>
 <p>By running the command <code>pip install groundline-core</code> you can access our library, making an evaluation run become a single function call, either asynchronously or synchronously.</p>
-<h4>Self-deployed API on AWS</h4>
+<h4 id="self-deployed-api-on-aws">Self-deployed API on AWS</h4>
 <p>Perhaps an organization is looking for a language independent deployment, or to be able to centralize Groundline to one instance where configurations and API keys can be shared. To satisfy those needs, Groundline also offers an API server, deployable to AWS via the command line.</p>
 <figure class="fig dg" data-dg data-src="Integrations-self-hosted">
  <div class="dg-card">
@@ -1024,7 +1024,7 @@ A smoke test checks the deployment from the developer's machine.
  </div>
 </figure>
 <p>Since the Docker stack uses a single EC2 instance, using a $0.0168 an hour <code>t4g.small</code>, the hosting cost is low at ~$12/month. This setup can comfortably support 250 concurrent in flight requests <span class="draft-note">[LINK TO LOAD TEST]</span>.</p>
-<h4>As a DeepEval adapter</h4>
+<h4 id="as-a-deepeval-adapter">As a DeepEval adapter</h4>
 <p>Many AI startups already have evaluation tools integrated to assess the quality of their app. Onboarding a new tool like Groundline could be a deterrent for some organizations, so to simplify this process, we offer a third way of incorporating our evaluators: a DeepEval integration package.</p>
 <p>Firstly, what is DeepEval? In short, It is a widely used open source Python framework that allows testing and evaluating LLM output. A developer can write a test case, set up with an input and the model’s output (such as a transcript and summary), and then choose a series of pre-built or custom metrics to grade each test.</p>
 <p>DeepEval offers a basic class that can accept customized metrics, as long as the function signature is respected. Groundline's integration provides a way for our evaluators to seamlessly blend with DeepEval's tests, so scheduled runs and report analysis can work as expected, removing any extra concern from our user.</p>
@@ -1112,7 +1112,7 @@ A <em>courier,</em> an evaluation tool agnostic layer, responsible for calling t
 A <em>translator</em>, specific to DeepEval, which reads the source and summary out of a DeepEval test case, then turns the courier's result into the three values DeepEval expects: pass or fail, a score and a reason.
 </li></ol>
 <p>The two layers were built in a way that allows each to focus on a separate concern, connected only by a small result type. Mainly, the courier reads the SDK's responses, and only the translator reads what's inside a DeepEval test case.</p>
-<h5>What is the SDK?</h5>
+<h5 id="what-is-the-sdk">What is the SDK?</h5>
 <p>The DeepEval adapter, <code>groundline-deepeval-client</code>, calls a Groundline deployment through our SDK, <code>groundline-client</code>, which is a small Python library in the same repository, published separately. It can be used by any Python application as a simpler way to call our self-hosted API.</p>
 <p>Each of these integration options involved various design decisions and tradeoffs to support their use case. The next section covers the decisions that shaped groundline and each integration the most.</p>
 
@@ -1129,9 +1129,9 @@ Effective testing capability<strong>, </strong>including a mock model client
 </li><li>
 A method to observe and keep track of results over real data once integrated
 </li></ul>
-<h5>Easy integration</h5>
+<h5 id="easy-integration">Easy integration</h5>
 <p>After installing our library, accessing our evaluator becomes as simple as calling a function, allowing it to be added to an existing procedural set of steps. An Anthropic API key is read from the environment when explicitly set, avoiding accidental calls to a paid service. For tests that include live model calls, an Anthropic API key can be passed as an argument, and takes precedence over the <code>.env</code> file. As a result, a function factory which closes over a provided <code>.env</code> path can be used if the developer desires a “warmed up” <code>evaluate()</code> with the option to override it with an API key.</p>
-<h5>Testing and Observability</h5>
+<h5 id="testing-and-observability">Testing and Observability</h5>
 <p>A development team can pass a <em>model client </em>to <code>evaluate()</code> and <code>evaluate_sync()</code> as a way to test and observe their Groundline integration. A model client is a class with an asynchronous <code>complete()</code> method that also returns a <code>ModelReply</code>, and is the method each step of an evaluator pipeline calls to send its prompt to a model. A <code>ModelReply</code> is the envelope for a model’s response to a prompt.</p>
 <figure class="fig dg" data-dg data-src="Decisions-phone-line">
  <div class="dg-card">
@@ -1227,9 +1227,9 @@ A method to observe and keep track of results over real data once integrated
  <div class="box"><span>Diagram to come</span></div>
  <figcaption>Figure 21 (placeholder): Observability: your model client sends each call through your LLM gateway and records it in your monitoring</figcaption>
 </figure>
-<h4>DeepEval Integration</h4>
+<h4 id="deepeval-integration">DeepEval Integration</h4>
 <p>DeepEval is the first evaluation tool to which we offer an adapter, but we do not plan on stopping there, we envision supporting additional ones such as RAGAs, Phoenix and Opik. Although the simpler solution here would have been to create a single package, faster to build and easier to maintain, we took the long path to pave the way for future solutions.</p>
-<h5>A Courier and a Translator</h5>
+<h5 id="a-courier-and-a-translator">A Courier and a Translator</h5>
 <p>As mentioned previously, the DeepEval adapter is split into two parts: a translator that converts evaluator responses from Groundline, specific to DeepEval, and a courier, which interacts with the Groundline SDK, and knows nothing about the eval tool it's getting connected to. This separation of concerns makes adding an integration to a new eval tool simpler: it just requires a switch from one translator to the new one, covering any specific interface requirements. For this reason, the Groundline repository has <code>translator.py</code> as deliberately modulated so it can be edited for a new integration.</p>
 <p>This separation will not only make onboarding new eval tools cheaper, but will also simplify managing changes: a new SDK version would require adjustments to the courier only, a new metric interface would stay contained within the translator. Testing also becomes clearer, as behaviour can be explored in its specific context.</p>
 <p>For now, while the only adapter available is customized to DeepEval, this is also where our courier lives. While we work on new integrations, teams that want Groundline in an eval tool not supported yet can build their own adapter by just writing their specific translator.</p>
@@ -1276,7 +1276,7 @@ A method to observe and keep track of results over real data once integrated
 <h3 id="what-can-groundline-s-self-hosted">7.2 What can Groundline’s self-hosted AWS deployment handle, and how can it be expanded?</h3>
 <p>Why is Groundline’s AWS deployment configured the way it is? What scale of deployment is it for, and what decisions were made to support that?</p>
 <p>The architecture of the self-hosted deployment, and resource decisions was created with startups in mind, with configurations that allow for scaling up as a startup grows.</p>
-<h5>When we talk about scale, what size of startup are we referring to? And how is size defined?</h5>
+<h5 id="when-we-talk-about-scale-what">When we talk about scale, what size of startup are we referring to? And how is size defined?</h5>
 <p>Starting with size, this boils down to two metrics: <strong>requests per second (RPS), and peak in-flight concurrent requests (PIFCS).</strong> Requests per second refers to the rate of evaluator calls per second. Peak in-flight concurrent requests refers to the ceiling of how many requests are currently being processed at a given time.</p>
 <figure class="fig dg" data-dg data-src="Decisions-rps-pifcr">
  <div class="dg-card">
@@ -1368,7 +1368,7 @@ A method to observe and keep track of results over real data once integrated
   <button class="dg-replay" type="button" hidden aria-label="Replay figure 23">↻ Replay</button>
  </div>
 </figure>
-<h5>How do we get a number for Requests Per Second (RPS) and Peak in-flight concurrent requests (PIFCS)?</h5>
+<h5 id="how-do-we-get-a-number">How do we get a number for Requests Per Second (RPS) and Peak in-flight concurrent requests (PIFCS)?</h5>
 <p>To get these numbers, we researched AI Scribe startup reports of clinicians served, and reported evaluator calls per month.</p>
 <p>The evaluator calls per month figure is more important as it gives us a number that we can scale into encounters per hour. With these figures, we inferred the evaluator calls per month for AI Scribes that only reported Clinicians.</p>
 <p>If we assume a work day is eight hours, and there are an average of 22 workdays a month, and about <strong>5*</strong> notes per active clinician per workday, we can derive the table below.</p>
@@ -1452,10 +1452,10 @@ A method to observe and keep track of results over real data once integrated
   <figcaption>Figure 24: Expected traffic by customer tier, from seed-stage scribes to category giants. In-flight counts assume about 40 seconds per evaluation.</figcaption>
  </div>
 </figure>
-<h5>Which startup size are we targeting?</h5>
+<h5 id="which-startup-size-are-we-targeting">Which startup size are we targeting?</h5>
 <p>Groundline was configured for <strong>Seed </strong>(Tier 1)<strong> </strong>and <strong>Series A</strong> (Tier 2) sized startups. The load figures we tested use Freed’s disclosed volume of <strong>150 evaluator calls per clinician per month, and 20,000 reported clinicians</strong> (VentureBeat, n.d.).</p>
 <p>We chose this to represent what the upper end of our target user’s scale would be as the reported rate exceeds Tier 1 &amp; 2 sizes, and is higher than the estimate we used for the table above (~6.8 evaluations per clinician per WDAU instead of 5).</p>
-<h4>Given this startup size, how did it impact Groundline’s configurations?</h4>
+<h4 id="given-this-startup-size-how-did">Given this startup size, how did it impact Groundline’s configurations?</h4>
 <p>Continuing with Freed as an example, Groundline’s AWS deployment would need to be able to handle the following volume:</p>
 <ul><li>
 4.73 requests per second (3,000,000 ÷ (22 × 8 × 3,600) = = 4.73 requests/s)
@@ -1465,9 +1465,9 @@ A method to observe and keep track of results over real data once integrated
 <p>Each evaluation in flight holds about 3 MB, which means <strong>567 MB</strong> of memory is required for requests alone, and <strong>1,134</strong> <strong>MB</strong> for peak requests if we assume 2X load.</p>
 <p>To handle this, we chose a <code>t4g.small</code> as our default instance type which offers <strong>2GB</strong> of memory to handle the app along with estimated peak volume.</p>
 <p>The section later below will go over our load test and how we determined the actual limits an AWS instance with the chosen configuration could handle.</p>
-<h4>How did the private nature of medical data impact our deployment configuration?</h4>
+<h4 id="how-did-the-private-nature-of">How did the private nature of medical data impact our deployment configuration?</h4>
 <p>Another consideration was how to handle sensitive data, from API keys to private transcripts and summaries.</p>
-<h5>HTTPS via Caddy required for any API requests to evaluators</h5>
+<h5 id="https-via-caddy-required-for-any">HTTPS via Caddy required for any API requests to evaluators</h5>
 <p>We initially considered an application load balancer with AWS Certificate manager (ACM), but ACM issues certificates just for domain names, so it would have required the developer to first have a domain, prove they own it, and then manually set up the DNS record (if they weren’t using AWS Route 53 to host their domain).</p>
 <p>So instead, we added a third Docker container for Caddy, which is a web server and reverse proxy with automatic HTTPS. This way API keys and transcripts travel encrypted. Caddy is the only container exposed to the internet, Groundline and the database can’t be reached directly without it.</p>
 <figure class="fig dg" data-dg data-src="Decisions-caddy-ec2">
@@ -1578,19 +1578,19 @@ A method to observe and keep track of results over real data once integrated
  </div>
 </figure>
 <p>Given that Caddy automatically obtains a public certificate from Let’s Encrypt that cycles every ~6 days, this is a point of failure since if that process errors, an otherwise functional Groundline would be inaccessible.</p>
-<h4>No sensitive data stored in the database</h4>
+<h4 id="no-sensitive-data-stored-in-the">No sensitive data stored in the database</h4>
 <p>Another consideration was what gets stored in the database. If we keep records of data traveling through, it makes it easier to build observability tools and metrics later. However it also means storing potentially sensitive data, and additional storage costs.</p>
 <p>We chose to retain no request data in the database. Its only function is to hold data needed for authentication and schema versioning. This way using Groundline doesn’t require managing the additional compliance rules for storing sensitive health data.</p>
 <p>The tradeoff is that the service keeps no history, and so it can’t show past results or be used to trace a faulty evaluation directly. The calling app would need to create their own observability and metric tools or add these features to Groundline directly.</p>
-<h4>Load testing: How did we measure throughput limits of this configuration?</h4>
+<h4 id="load-testing-how-did-we-measure">Load testing: How did we measure throughput limits of this configuration?</h4>
 <p class="draft-note"><em>Moved: </em><a href="https://docs.google.com/document/d/1XgBjXEjW4fAJZKy1BG_QvcnOAeNKgcIUa3LciVqhWWg/edit?tab=t.ue0qqht4ak0j">Case Study - Draft</a></p>
 
 <h3 id="what-shaped-groundline-s-evaluators">7.3 What shaped Groundline’s evaluators?</h3>
 <p>As mentioned previously, the medical industry was the first domain Groundline focused on. This affected how the evaluators were developed, as well which model providers could be used.</p>
-<h4>All-Opus vs Jev</h4>
+<h4 id="all-opus-vs-jev">All-Opus vs Jev</h4>
 <p>Privacy is a key component when handling sensitive data. But not all model providers offer that as an option. The organization behind Jev, TypeSafe, unlike Anthropic, does not currently offer a Business Associate Agreement (BAA). which is a necessity when dealing with Private Health Information (PHI).</p>
 <p>As a result, despite an evaluator with stages using a mix of Jev + Opus offering slightly better results to an All-Opus configuration, we decided to proceed with the All-Opus configuration as Anthropic offers a BAA.</p>
-<h4>What is configurable and what is intentionally fixed?</h4>
+<h4 id="what-is-configurable-and-what-is">What is configurable and what is intentionally fixed?</h4>
 <p>Having a configurable evaluator gives a developer a lot of freedom to explore how they want to customize the way it processes a request. This is useful for testing and when it is acceptable to have varied results. However for Groundline, most aspects of each evaluator are intentionally fixed as tweaking these levers removes the effectiveness of the evaluator.</p>
 <p>The evaluator itself is relatively simple and uses existing strategies, so the value of it is in the specific configuration that delivers more accurate results.</p>
 <p>For this reason, we removed the ability for Groundline users to configure properties of the evaluator such as <code>threshold</code> level, models, prompt, effort, and more. What this leaves is for developers to only have to choose between which evaluator to run, rather than how a particular evaluator is run.</p>
