@@ -72,8 +72,8 @@
   .dg .play *,.dg .play.paused *{animation:none!important}
 }
 
-/* BEGIN GENERATED DIAGRAM STYLES: written by ignore/import/import_case_study.py from the canvas.
-   Do not edit by hand; re-run the import. */
+/* BEGIN GENERATED DIAGRAM STYLES: generated from the canvas diagrams.
+   Edits here are overwritten on the next import. */
 .dg .gl-fig svg text{font-family:'Space Grotesk',system-ui,sans-serif}
 .dg[data-src="Intro-example"] .gl-fig svg text{font-size:14px}
 .dg[data-src="Problem-scores"] .gl-fig svg text{font-size:14px}
