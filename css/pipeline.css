@@ -21,7 +21,10 @@
 #cs-content .pl-sw:focus-visible,#cs-content .pl-strip a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- the sticky dock that holds the strip (and the fact line below 1440px) ---------- */
-#cs-content .pl-dock{position:sticky;top:var(--hh);z-index:5;margin:0 0 16px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+#cs-content .pl-dock{position:sticky;top:var(--hh);z-index:5;margin:0 0 16px;padding:10px 0;background:var(--bg);box-shadow:0 0 0 100vw var(--bg),0 1px 0 100vw var(--line);clip-path:inset(0 -100vw -1px)}
+/* The shadows carry the dock's background and bottom line across the whole window, so wide figures
+   scrolling under it never show at its sides. clip-path trims them to the dock's height plus the 1px line.
+   Shadows add no scroll width, and the sidebar covers the left side. */
 #cs-content .pl-zone[data-strip=off][data-fact=off] .pl-dock{display:none}
 #cs-content .pl-zone[data-strip=off] .pl-strip,#cs-content .pl-zone[data-fact=off] .pl-fact{display:none}
 #cs-content .pl-zone h5{scroll-margin-top:calc(var(--pl-dock-h,0px) + 16px)}
